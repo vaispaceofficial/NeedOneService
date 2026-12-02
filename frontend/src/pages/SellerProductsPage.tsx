@@ -68,6 +68,11 @@ interface SellerProduct {
     sellerName?: string;
     sellerEmail?: string;
     [key: string]: unknown;
+    highlights: string[];
+    specifications: {
+        label: string;
+        value: string;
+    }[];
 }
 
 interface SellerIdentity {
@@ -244,14 +249,37 @@ function normalizeProduct(value: SharedSellerProduct): SellerProduct {
         Record<string, unknown>;
 
     const rawStatus = String(product.status ?? "Draft");
+    const adminStatus = normalize(product.adminStatus);
 
-    const status = VALID_STATUSES.includes(rawStatus as ProductStatus)
-        ? (rawStatus as ProductStatus)
-        : "Draft";
+    const stock = Math.max(0, Number(product.stock ?? 0));
+
+    let status: ProductStatus;
+
+    // Admin approval determines the seller-facing status.
+    if (adminStatus === "approved") {
+        status = stock > 0 ? "Active" : "Out of Stock";
+    } else if (adminStatus === "rejected") {
+        status = "Rejected";
+    } else if (adminStatus === "removed") {
+        status = "Inactive";
+    } else if (
+        adminStatus === "pending review" ||
+        adminStatus === "pending" ||
+        adminStatus === "under review"
+    ) {
+        status = stock > 0 ? "Pending Review" : "Out of Stock";
+    } else {
+        status = VALID_STATUSES.includes(rawStatus as ProductStatus)
+            ? rawStatus as ProductStatus
+            : stock === 0
+                ? "Out of Stock"
+                : "Draft";
+    }
 
     const images = Array.isArray(product.images)
         ? product.images.filter(
-            (image): image is string => typeof image === "string",
+            (image): image is string =>
+                typeof image === "string",
         )
         : typeof product.image === "string"
             ? [product.image]
@@ -273,7 +301,7 @@ function normalizeProduct(value: SharedSellerProduct): SellerProduct {
                 ? undefined
                 : Number(product.originalPrice),
 
-        stock: Math.max(0, Number(product.stock ?? 0)),
+        stock,
 
         status,
 
@@ -282,6 +310,26 @@ function normalizeProduct(value: SharedSellerProduct): SellerProduct {
         sku: String(product.sku ?? ""),
 
         description: String(product.description ?? ""),
+
+        highlights: Array.isArray(product.highlights)
+            ? product.highlights.filter(
+                (highlight): highlight is string =>
+                    typeof highlight === "string",
+            )
+            : [],
+
+        specifications: Array.isArray(product.specifications)
+            ? product.specifications
+                .filter(
+                    (specification): specification is Record<string, unknown> =>
+                        specification !== null &&
+                        typeof specification === "object",
+                )
+                .map((specification) => ({
+                    label: String(specification.label ?? ""),
+                    value: String(specification.value ?? ""),
+                }))
+            : [],
 
         updatedAt: String(
             product.updatedAt ?? new Date().toISOString(),
@@ -292,8 +340,8 @@ function normalizeProduct(value: SharedSellerProduct): SellerProduct {
         ),
 
         sellerId:
-            typeof product.sellerId === "string"
-                ? product.sellerId
+            product.sellerId != null
+                ? String(product.sellerId)
                 : undefined,
 
         sellerName:
@@ -307,6 +355,7 @@ function normalizeProduct(value: SharedSellerProduct): SellerProduct {
                 : undefined,
     };
 }
+
 
 /* =========================================================
    READ SHARED PRODUCT CATALOGUE
@@ -395,8 +444,50 @@ function blankProduct(): SellerProduct {
         images: [],
         sku: "",
         description: "",
+        highlights: [],
+        specifications: [],
         updatedAt: new Date().toISOString(),
     };
+}
+
+function parseHighlightsInput(value: string): string[] {
+    return value
+        .split("\n")
+        .map((item) => item.trim())
+        .filter(Boolean);
+}
+
+function parseSpecificationsInput(
+    value: string,
+): { label: string; value: string }[] {
+    return value
+        .split("\n")
+        .map((line) => {
+            const separatorIndex = line.indexOf(":");
+
+            if (separatorIndex <= 0) return null;
+
+            const label = line
+                .slice(0, separatorIndex)
+                .trim();
+
+            const specificationValue = line
+                .slice(separatorIndex + 1)
+                .trim();
+
+            if (!label || !specificationValue) return null;
+
+            return {
+                label,
+                value: specificationValue,
+            };
+        })
+        .filter(
+            (
+                item,
+            ): item is { label: string; value: string } =>
+                item !== null,
+        );
 }
 
 function getStockStatus(
@@ -455,6 +546,9 @@ export default function SellerProductsPage() {
 
     const [stockDrafts, setStockDrafts] =
         useState<Record<string, string>>({});
+
+    const [technicalSpecificationsText, setTechnicalSpecificationsText] =
+        useState("");
 
     const [page, setPage] = useState(1);
 
@@ -650,6 +744,7 @@ export default function SellerProductsPage() {
     const openAddModal = () => {
         setEditingId(null);
         setFormProduct(blankProduct());
+        setTechnicalSpecificationsText("");
         setFormError("");
         setImageError("");
         setModal("add");
@@ -660,11 +755,22 @@ export default function SellerProductsPage() {
 
         setFormProduct({
             ...product,
-            images: [...product.images],
+            images: [...(product.images ?? [])],
+            highlights: [...(product.highlights ?? [])],
+            specifications: (product.specifications ?? []).map(
+                (item) => ({ ...item }),
+            ),
         });
 
         setFormError("");
         setImageError("");
+        setTechnicalSpecificationsText(
+            Array.isArray(product.specifications)
+                ? product.specifications
+                    .map((spec) => `${spec.label}: ${spec.value}`)
+                    .join("\n")
+                : ""
+        );
         setModal("edit");
     };
 
@@ -862,11 +968,13 @@ export default function SellerProductsPage() {
 
         const seller = getCurrentSeller();
 
-        const adminStatus = existing
-            ? normalize(existing.adminStatus) === "approved"
+        const previousAdminStatus = normalize(existing?.adminStatus);
+
+        const adminStatus =
+            existing &&
+                ["approved", "rejected", "removed"].includes(previousAdminStatus)
                 ? "Pending Review"
-                : existing.adminStatus ?? "Pending Review"
-            : "Pending Review";
+                : existing?.adminStatus ?? "Pending Review";
 
         const savedProduct: SellerProduct = {
             ...(existing ?? {}),
@@ -878,6 +986,14 @@ export default function SellerProductsPage() {
             sku,
 
             description: formProduct.description.trim(),
+
+            highlights: (formProduct.highlights ?? [])
+                .map((item) => String(item).trim())
+                .filter(Boolean),
+
+            specifications: parseSpecificationsInput(
+                technicalSpecificationsText,
+            ),
 
             sellerId:
                 existing?.sellerId ?? seller.id,
@@ -1011,7 +1127,7 @@ export default function SellerProductsPage() {
 
                     status:
                         status === "Active" &&
-                        product.stock === 0
+                            product.stock === 0
                             ? "Out of Stock"
                             : status,
 
@@ -2391,6 +2507,48 @@ export default function SellerProductsPage() {
 
                                     <small>
                                         {formProduct.description.length}/2000 characters
+                                    </small>
+                                </label>
+
+                                <label className="sp-field sp-field-full">
+                                    <span>Product highlights</span>
+
+                                    <textarea
+                                        value={(formProduct.highlights ?? []).join("\n")}
+                                        onChange={(event) =>
+                                            updateForm(
+                                                "highlights",
+                                                parseHighlightsInput(event.target.value),
+                                            )
+                                        }
+                                        placeholder={
+                                            "Enter one product highlight per line:\nEnergy efficient design\nDurable construction\nEasy installation"
+                                        }
+                                        rows={5}
+                                    />
+
+                                    <small>
+                                        Enter each important product feature on a separate line.
+                                        These will appear in the public Product Details page.
+                                    </small>
+                                </label>
+
+                                <label className="sp-field sp-field-full">
+                                    <span>Technical Specifications</span>
+
+                                    <textarea
+                                        value={technicalSpecificationsText}
+                                        onChange={(event) =>
+                                            setTechnicalSpecificationsText(event.target.value)
+                                        }
+                                        placeholder={
+                                            "Brand: Samsung\nModel: ABC123\nPower: 1500W\nWarranty: 1 Year"
+                                        }
+                                        rows={6}
+                                    />
+
+                                    <small>
+                                        Enter one specification per line in Label: Value format.
                                     </small>
                                 </label>
                             </div>

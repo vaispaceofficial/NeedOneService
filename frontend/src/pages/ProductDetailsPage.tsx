@@ -337,7 +337,11 @@ function ProductDetailsPage() {
 
           <h1>{product.name}</h1>
 
-          <p className="product-short-line">{product.description}</p>
+          {product.description?.trim() && (
+            <p className="product-short-line">
+              {product.description}
+            </p>
+          )}
 
           {/* PRODUCT RATING */}
           <div className="amazon-rating-row">
@@ -405,44 +409,50 @@ function ProductDetailsPage() {
 
           <div className="amazon-horizontal-line" />
 
+
           {/* ABOUT THIS ITEM */}
-          <section className="product-highlights">
-            <h2>About this item</h2>
+          {product.highlights.length > 0 && (
+            <section className="product-highlights">
+              <h2>About this item</h2>
 
-            <ul>
-              {product.highlights
-                .slice(
-                  0,
-                  showMoreDescription
-                    ? product.highlights.length
-                    : 5
-                )
-                .map((highlight, index) => (
-                  <li key={index}>
-                    <span>•</span>
-                    <p>{highlight}</p>
-                  </li>
-                ))}
-            </ul>
+              <ul>
+                {product.highlights
+                  .slice(
+                    0,
+                    showMoreDescription
+                      ? product.highlights.length
+                      : 5
+                  )
+                  .map((highlight, index) => (
+                    <li key={index}>
+                      <span>•</span>
+                      <p>{highlight}</p>
+                    </li>
+                  ))}
+              </ul>
 
-            {product.highlights.length > 5 && (
-              <button
-                type="button"
-                className="show-more-button"
-                onClick={() =>
-                  setShowMoreDescription((value) => !value)
-                }
-              >
-                {showMoreDescription ? "Show less" : "See more"}
-                <ChevronDown
-                  size={15}
-                  className={showMoreDescription ? "rotate" : ""}
-                />
-              </button>
-            )}
-          </section>
+              {product.highlights.length > 5 && (
+                <button
+                  type="button"
+                  className="show-more-button"
+                  onClick={() =>
+                    setShowMoreDescription((value) => !value)
+                  }
+                >
+                  {showMoreDescription ? "Show less" : "See more"}
+
+                  <ChevronDown
+                    size={15}
+                    className={showMoreDescription ? "rotate" : ""}
+                  />
+                </button>
+              )}
+            </section>
+          )}
+
 
           <div className="amazon-horizontal-line" />
+
 
           {/* CATEGORY */}
           <div className="product-category-row">
@@ -451,6 +461,7 @@ function ProductDetailsPage() {
               {product.category}
             </Link>
           </div>
+
         </div>
 
         {/* BUY BOX */}
@@ -588,62 +599,82 @@ function ProductDetailsPage() {
         </div>
       </section>
 
+
+
       {/* THREE PRODUCT INFORMATION PANELS */}
       <div className="product-info-panels">
-        <section className="product-information-section">
-          <div className="information-heading">
-            <span>PRODUCT INFORMATION</span>
-            <h2>About this product</h2>
-          </div>
 
-          <div className="product-description-content">
-            <p>{product.description}</p>
-            <p>
-              This product is designed for convenient everyday use.
-              Please check compatibility and specifications before
-              purchase to ensure it meets your requirements.
-            </p>
-          </div>
-        </section>
+        {/* PRODUCT DESCRIPTION */}
+        {product.description?.trim() && (
+          <section className="product-information-section">
+            <div className="information-heading">
+              <span>PRODUCT INFORMATION</span>
+              <h2>About this product</h2>
+            </div>
 
-        <section className="product-highlights-section">
-          <div className="information-heading">
-            <span>KEY FEATURES</span>
-            <h2>Product highlights</h2>
-          </div>
+            <div className="product-description-content">
+              <p>{product.description}</p>
+            </div>
+          </section>
+        )}
 
-          <div className="large-highlights-grid">
-            {product.highlights.map((highlight, index) => (
-              <div className="large-highlight" key={index}>
-                <div className="highlight-check">
-                  <Check size={14} />
+        {/* PRODUCT HIGHLIGHTS */}
+        {product.highlights.length > 0 && (
+          <section className="product-highlights-section">
+            <div className="information-heading">
+              <span>KEY FEATURES</span>
+              <h2>Product highlights</h2>
+            </div>
+
+            <div className="large-highlights-grid">
+              {product.highlights.map((highlight, index) => (
+                <div
+                  className="large-highlight"
+                  key={index}
+                >
+                  <div className="highlight-check">
+                    <Check size={14} />
+                  </div>
+
+                  <p>{highlight}</p>
                 </div>
-                <p>{highlight}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
 
-        <section className="product-specifications-section">
-          <div className="information-heading">
-            <span>PRODUCT DETAILS</span>
-            <h2>Technical specifications</h2>
-          </div>
+        {/* TECHNICAL SPECIFICATIONS */}
+        {product.specifications.length > 0 && (
+          <section className="product-specifications-section">
+            <div className="information-heading">
+              <span>PRODUCT DETAILS</span>
+              <h2>Technical specifications</h2>
+            </div>
 
-          <div className="specifications-table">
-            {product.specifications.map((specification, index) => (
-              <div className="specification-row" key={index}>
-                <div className="specification-label">
-                  {specification.label}
-                </div>
-                <div className="specification-value">
-                  {specification.value}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+            <div className="specifications-table">
+              {product.specifications.map(
+                (specification, index) => (
+                  <div
+                    className="specification-row"
+                    key={index}
+                  >
+                    <div className="specification-label">
+                      {specification.label}
+                    </div>
+
+                    <div className="specification-value">
+                      {specification.value}
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
+          </section>
+        )}
+
       </div>
+
+
 
       {/* CUSTOMER REVIEWS */}
       <section

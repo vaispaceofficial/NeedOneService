@@ -1,5 +1,11 @@
 
-import { useEffect, useMemo, useState, useCallback } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useCallback,
+} from "react";
+
 import {
   Link,
   useLocation,
@@ -31,6 +37,116 @@ import { addToCart } from "../data/cart";
 
 import "./AccessoriesProductsPage.css";
 
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function normalizeSlug(value: string | undefined): string {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function isUsableImageSource(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+
+  const source = value.trim();
+
+  return (
+    source.startsWith("data:image/") ||
+    source.startsWith("https://") ||
+    source.startsWith("http://") ||
+    source.startsWith("blob:") ||
+    source.startsWith("/")
+  );
+}
+
+function getProductImageSource(
+  product: AccessoryProduct
+): string | null {
+  const images = Array.isArray(product.images)
+    ? product.images
+    : [];
+
+  const candidates = [...images, product.image];
+
+  return candidates.find(isUsableImageSource)?.trim() ?? null;
+}
+
+/*
+ * A product can have a categorySlug generated differently
+ * from the category name. Check both values independently.
+ */
+function productMatchesCategory(
+  product: AccessoryProduct,
+  activeCategory: string
+): boolean {
+  if (activeCategory === "all") return true;
+
+  const categorySlug = normalizeSlug(product.categorySlug);
+  const categoryName = normalizeSlug(product.category);
+
+  return (
+    categorySlug === activeCategory ||
+    categoryName === activeCategory
+  );
+}
+
+/* =========================================================
+   PRODUCT IMAGE
+========================================================= */
+
+function ProductCardImage({
+  product,
+  compact = false,
+}: {
+  product: AccessoryProduct;
+  compact?: boolean;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  const imageSource = getProductImageSource(product);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [imageSource]);
+
+  if (imageSource && !imageFailed) {
+    return (
+      <img
+        className={
+          compact
+            ? "marketplace-card-photo compact"
+            : "marketplace-card-photo"
+        }
+        src={imageSource}
+        alt={product.name}
+        loading="lazy"
+        onError={() => setImageFailed(true)}
+      />
+    );
+  }
+
+  const fallback =
+    typeof product.image === "string" &&
+    !isUsableImageSource(product.image)
+      ? product.image
+      : "📦";
+
+  return (
+    <span className="marketplace-image-fallback">
+      {fallback}
+    </span>
+  );
+}
+
+/* =========================================================
+   ACCESSORIES PRODUCTS PAGE
+========================================================= */
+
 function AccessoriesProductsPage() {
   const { categorySlug, subcategorySlug } = useParams<{
     categorySlug?: string;
@@ -44,36 +160,68 @@ function AccessoriesProductsPage() {
      MARKETPLACE DATA
   ========================================================= */
 
-  const [marketplaceProducts, setMarketplaceProducts] = useState<
-    AccessoryProduct[]
-  >(() => getMarketplaceProducts());
+  const [marketplaceProducts, setMarketplaceProducts] =
+    useState<AccessoryProduct[]>(() => getMarketplaceProducts());
 
-  const [marketplaceCategories, setMarketplaceCategories] = useState(
-    () => getMarketplaceCategories()
-  );
+  const [marketplaceCategories, setMarketplaceCategories] =
+    useState(() => getMarketplaceCategories());
 
+  /*
+   * Fetch fresh products and categories.
+   *
+   * getMarketplaceProducts() is responsible for combining:
+   * - Static catalogue products
+   * - Eligible approved seller products
+   */
   const refreshMarketplace = useCallback(() => {
-    setMarketplaceProducts(getMarketplaceProducts());
-    setMarketplaceCategories(getMarketplaceCategories());
+    const latestProducts = getMarketplaceProducts();
+    const latestCategories = getMarketplaceCategories();
+
+    setMarketplaceProducts(latestProducts);
+    setMarketplaceCategories(latestCategories);
   }, []);
 
+  /* =========================================================
+     MARKETPLACE EVENT LISTENERS
+  ========================================================= */
+
   useEffect(() => {
-    // Initial refresh.
     refreshMarketplace();
 
-    // Listen for seller/admin marketplace changes.
-    const unsubscribe = subscribeToSellerProducts(refreshMarketplace);
+    /*
+     * Subscribe to seller product and approval changes.
+     */
+    const unsubscribe =
+      subscribeToSellerProducts(refreshMarketplace);
 
-    // Refresh when the user returns to this browser tab.
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
         refreshMarketplace();
       }
     };
 
-    // Refresh when the page receives focus.
     const handleWindowFocus = () => {
       refreshMarketplace();
+    };
+
+    const handlePageShow = () => {
+      refreshMarketplace();
+    };
+
+    /*
+     * Browser storage events help synchronize changes
+     * made in another browser tab.
+     */
+    const handleStorageChange = (event: StorageEvent) => {
+      if (
+        !event.key ||
+        event.key === "oneservice_seller_products" ||
+        event.key === "oneservice_seller_applications" ||
+        event.key === "oneservice_seller_application" ||
+        event.key === "oneservice_partner_application"
+      ) {
+        refreshMarketplace();
+      }
     };
 
     document.addEventListener(
@@ -82,6 +230,8 @@ function AccessoriesProductsPage() {
     );
 
     window.addEventListener("focus", handleWindowFocus);
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("storage", handleStorageChange);
 
     return () => {
       unsubscribe();
@@ -92,8 +242,21 @@ function AccessoriesProductsPage() {
       );
 
       window.removeEventListener("focus", handleWindowFocus);
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("storage", handleStorageChange);
     };
   }, [refreshMarketplace]);
+
+  /*
+   * Refresh when navigating between marketplace routes.
+   */
+  useEffect(() => {
+    refreshMarketplace();
+  }, [
+    location.pathname,
+    location.search,
+    refreshMarketplace,
+  ]);
 
   /* =========================================================
      SEARCH AND FILTER STATE
@@ -105,9 +268,12 @@ function AccessoriesProductsPage() {
 
   const [sort, setSort] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
+
   const [fastDelivery, setFastDelivery] = useState(false);
+
   const [installationAvailable, setInstallationAvailable] =
     useState(false);
+
   const [minimumRating, setMinimumRating] = useState(0);
 
   useEffect(() => {
@@ -123,13 +289,20 @@ function AccessoriesProductsPage() {
 
   const activeCategory = categorySlug || "all";
 
+  const normalizedActiveCategory =
+    normalizeSlug(activeCategory);
+
   const activeCategoryData = marketplaceCategories.find(
-    (category) => category.slug === activeCategory
+    (category) =>
+      normalizeSlug(category.slug) === normalizedActiveCategory
   );
 
-  const activeSubcategory = activeCategoryData?.subcategories.find(
-    (subcategory) => subcategory.slug === subcategorySlug
-  );
+  const activeSubcategory =
+    activeCategoryData?.subcategories.find(
+      (subcategory) =>
+        normalizeSlug(subcategory.slug) ===
+        normalizeSlug(subcategorySlug)
+    );
 
   const activeCategoryName =
     activeCategory === "all"
@@ -144,7 +317,9 @@ function AccessoriesProductsPage() {
     `/accessories-sales/products/${productId}`;
 
   const categoryUrl = (slug: string) =>
-    slug === "all" ? "/accessories/all" : `/accessories/${slug}`;
+    slug === "all"
+      ? "/accessories/all"
+      : `/accessories/${slug}`;
 
   const subcategoryUrl = (
     category: string,
@@ -158,7 +333,9 @@ function AccessoriesProductsPage() {
   const filteredProducts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
 
-    // Remove duplicate IDs while preserving catalogue order.
+    /*
+     * Remove duplicate IDs.
+     */
     const uniqueProducts = Array.from(
       new Map(
         marketplaceProducts.map((product) => [
@@ -169,22 +346,36 @@ function AccessoriesProductsPage() {
     );
 
     let result = uniqueProducts.filter((product) => {
-      const matchesCategory =
-        activeCategory === "all" ||
-        product.categorySlug === activeCategory;
+      const matchesCategory = productMatchesCategory(
+        product,
+        normalizedActiveCategory
+      );
 
       const matchesSubcategory =
         !subcategorySlug ||
-        product.subcategorySlug === subcategorySlug;
+        normalizeSlug(product.subcategorySlug) ===
+          normalizeSlug(subcategorySlug);
+
+      const productName = String(product.name ?? "").toLowerCase();
+
+      const productCategory = String(
+        product.category ?? ""
+      ).toLowerCase();
+
+      const productDescription = String(
+        product.description ?? ""
+      ).toLowerCase();
+
+      const productSubcategory = String(
+        product.subcategorySlug ?? ""
+      ).toLowerCase();
 
       const matchesSearch =
         !normalizedSearch ||
-        product.name.toLowerCase().includes(normalizedSearch) ||
-        product.category.toLowerCase().includes(normalizedSearch) ||
-        (product.subcategorySlug || "")
-          .toLowerCase()
-          .includes(normalizedSearch) ||
-        product.description.toLowerCase().includes(normalizedSearch);
+        productName.includes(normalizedSearch) ||
+        productCategory.includes(normalizedSearch) ||
+        productSubcategory.includes(normalizedSearch) ||
+        productDescription.includes(normalizedSearch);
 
       const matchesDelivery =
         (!fastDelivery || product.fastDelivery === true) &&
@@ -193,7 +384,7 @@ function AccessoriesProductsPage() {
 
       const matchesRating =
         minimumRating === 0 ||
-        product.rating >= minimumRating;
+        Number(product.rating || 0) >= minimumRating;
 
       return (
         matchesCategory &&
@@ -230,7 +421,7 @@ function AccessoriesProductsPage() {
     return result;
   }, [
     marketplaceProducts,
-    activeCategory,
+    normalizedActiveCategory,
     subcategorySlug,
     search,
     sort,
@@ -240,12 +431,29 @@ function AccessoriesProductsPage() {
   ]);
 
   /* =========================================================
-     PRODUCT SECTIONS
+     SUGGESTED PRODUCTS
   ========================================================= */
 
-  const mainProducts = filteredProducts.slice(0, 3);
+  const suggestedProducts = useMemo(() => {
+    let candidates = marketplaceProducts.filter((product) => {
+      if (normalizedActiveCategory === "all") {
+        return true;
+      }
 
-  const suggestedProducts = filteredProducts.slice(3);
+      return !productMatchesCategory(
+        product,
+        normalizedActiveCategory
+      );
+    });
+
+    candidates = [...candidates].sort(
+      (a, b) =>
+        Number(b.rating || 0) - Number(a.rating || 0) ||
+        Number(b.reviews || 0) - Number(a.reviews || 0)
+    );
+
+    return candidates.slice(0, 4);
+  }, [marketplaceProducts, normalizedActiveCategory]);
 
   const hasActiveFilters =
     search.trim() !== "" ||
@@ -381,14 +589,18 @@ function AccessoriesProductsPage() {
           <div className="sidebar-categories">
             <Link
               to="/accessories/all"
-              className={activeCategory === "all" ? "active" : ""}
+              className={
+                normalizedActiveCategory === "all" ? "active" : ""
+              }
               onClick={() => setShowFilters(false)}
             >
               All Products
             </Link>
 
             {marketplaceCategories.map((category) => {
-              const isActive = activeCategory === category.slug;
+              const isActive =
+                normalizedActiveCategory ===
+                normalizeSlug(category.slug);
 
               return (
                 <div
@@ -404,27 +616,33 @@ function AccessoriesProductsPage() {
                     <ChevronRight size={15} />
                   </Link>
 
-                  {isActive && (
-                    <div className="sidebar-subcategories">
-                      {category.subcategories.map((subcategory) => (
-                        <Link
-                          key={subcategory.slug}
-                          to={subcategoryUrl(
-                            category.slug,
-                            subcategory.slug
-                          )}
-                          className={
-                            subcategorySlug === subcategory.slug
-                              ? "active"
-                              : ""
-                          }
-                          onClick={() => setShowFilters(false)}
-                        >
-                          {subcategory.name}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                  {isActive &&
+                    category.subcategories.length > 0 && (
+                      <div className="sidebar-subcategories">
+                        {category.subcategories.map(
+                          (subcategory) => (
+                            <Link
+                              key={subcategory.slug}
+                              to={subcategoryUrl(
+                                category.slug,
+                                subcategory.slug
+                              )}
+                              className={
+                                normalizeSlug(subcategorySlug) ===
+                                normalizeSlug(subcategory.slug)
+                                  ? "active"
+                                  : ""
+                              }
+                              onClick={() =>
+                                setShowFilters(false)
+                              }
+                            >
+                              {subcategory.name}
+                            </Link>
+                          )
+                        )}
+                      </div>
+                    )}
                 </div>
               );
             })}
@@ -509,7 +727,9 @@ function AccessoriesProductsPage() {
 
             <ChevronRight size={14} />
 
-            <Link to="/accessories/all">All Products</Link>
+            <Link to="/accessories/all">
+              All Products
+            </Link>
 
             {activeCategoryData && (
               <>
@@ -534,7 +754,9 @@ function AccessoriesProductsPage() {
             <button
               type="button"
               className="mobile-filter-button"
-              onClick={() => setShowFilters((value) => !value)}
+              onClick={() =>
+                setShowFilters((value) => !value)
+              }
               aria-expanded={showFilters}
             >
               <SlidersHorizontal size={17} />
@@ -584,7 +806,7 @@ function AccessoriesProductsPage() {
             <div className="products-suggestions-layout">
               <section className="main-products-section">
                 <div className="main-products-grid">
-                  {mainProducts.map((product) => {
+                  {filteredProducts.map((product) => {
                     const discount =
                       product.oldPrice > product.price &&
                       product.oldPrice > 0
@@ -600,7 +822,7 @@ function AccessoriesProductsPage() {
                     return (
                       <article
                         className="marketplace-product-card"
-                        key={product.id}
+                        key={String(product.id)}
                       >
                         <Link
                           to={productUrl}
@@ -613,7 +835,9 @@ function AccessoriesProductsPage() {
                             </span>
                           )}
 
-                          <div>{product.image}</div>
+                          <div className="marketplace-product-image-inner">
+                            <ProductCardImage product={product} />
+                          </div>
                         </Link>
 
                         <div className="marketplace-product-content">
@@ -627,7 +851,7 @@ function AccessoriesProductsPage() {
 
                           <div className="product-rating">
                             <span>
-                              {product.rating.toFixed(1)}
+                              {Number(product.rating || 0).toFixed(1)}
                             </span>
 
                             <Star
@@ -636,7 +860,9 @@ function AccessoriesProductsPage() {
                               aria-hidden="true"
                             />
 
-                            <span>({product.reviews})</span>
+                            <span>
+                              ({Number(product.reviews || 0)})
+                            </span>
                           </div>
 
                           <div className="marketplace-price">
@@ -671,6 +897,7 @@ function AccessoriesProductsPage() {
                               onClick={() =>
                                 handleAddToCart(product)
                               }
+                              disabled={!product.inStock}
                             >
                               <ShoppingCart size={15} />
                               Add to cart
@@ -708,10 +935,13 @@ function AccessoriesProductsPage() {
                       <Link
                         to={getProductUrl(product.id)}
                         className="suggested-product-card"
-                        key={product.id}
+                        key={String(product.id)}
                       >
                         <div className="suggested-product-image">
-                          {product.image}
+                          <ProductCardImage
+                            product={product}
+                            compact
+                          />
                         </div>
 
                         <div className="suggested-product-info">
@@ -724,7 +954,7 @@ function AccessoriesProductsPage() {
                               fill="currentColor"
                               aria-hidden="true"
                             />
-                            {product.rating.toFixed(1)}
+                            {Number(product.rating || 0).toFixed(1)}
                           </div>
 
                           <strong>

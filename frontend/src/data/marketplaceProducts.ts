@@ -25,6 +25,10 @@ const SELLER_APPLICATION_KEYS = [
 const SELLER_EVENT = "oneservice-seller-change";
 const WORKSPACE_EVENT = "oneservice-workspace-change";
 
+/* =========================================================
+   TYPES
+========================================================= */
+
 export interface SharedSellerProduct {
   id: string | number;
   name: string;
@@ -37,6 +41,14 @@ export interface SharedSellerProduct {
   images: string[];
   sku: string;
   description: string;
+
+  highlights?: string[];
+
+  specifications?: {
+    label: string;
+    value: string;
+  }[];
+
   updatedAt?: string;
 
   sellerId?: string | number;
@@ -80,6 +92,12 @@ function normalize(value: unknown): string {
   return String(value ?? "")
     .trim()
     .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function normalizeStatus(value: unknown): string {
+  return normalize(value)
+    .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ");
 }
 
@@ -128,19 +146,19 @@ function getFirstNonEmpty(
   return "";
 }
 
+function getFirstDefined(
+  ...values: unknown[]
+): unknown {
+  return values.find(
+    (value) =>
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !== ""
+  );
+}
+
 /* =========================================================
    SELLER APPLICATION PARSING
-
-   Supports:
-   - Array of applications
-   - Single application object
-   - { applications: [...] }
-   - { data: [...] }
-   - { seller: {...} }
-   - Object maps containing seller records
-
-   Records are not required to have an id if they have
-   another usable seller identity.
 ========================================================= */
 
 function isSellerRecord(
@@ -155,6 +173,7 @@ function isSellerRecord(
     value.sellerId,
     value.seller_id,
     value.profileId,
+    value.profile_id,
     value.email,
     value.ownerEmail,
     value.contactEmail,
@@ -185,6 +204,10 @@ function extractSellerRecords(
     return parsed.data.filter(isSellerRecord);
   }
 
+  if (Array.isArray(parsed.sellers)) {
+    return parsed.sellers.filter(isSellerRecord);
+  }
+
   if (isObject(parsed.seller)) {
     return isSellerRecord(parsed.seller)
       ? [parsed.seller as SellerApplication]
@@ -195,13 +218,6 @@ function extractSellerRecords(
     return [parsed as SellerApplication];
   }
 
-  /*
-   * Also support records saved as an object map:
-   * {
-   *   "seller-1": { ... },
-   *   "seller-2": { ... }
-   * }
-   */
   return Object.values(parsed).filter(isSellerRecord);
 }
 
@@ -275,14 +291,36 @@ function getSellerIdentityNames(
 }
 
 /* =========================================================
-   READ AND MERGE SELLER APPLICATIONS
+   MERGE SELLER APPLICATION RECORDS
 
-   Merge copies using any shared identity:
-   application ID, user ID, or email.
-
-   Later records can update the approval status of
-   an existing seller record.
+   Important:
+   - Same seller ID = same seller.
+   - Different seller IDs = different sellers.
+   - Email matching is allowed only when BOTH records
+     have no seller ID.
+   - Two businesses sharing one email are not merged.
 ========================================================= */
+
+function mergeSellerRecords(
+  existing: SellerApplication,
+  incoming: SellerApplication
+): SellerApplication {
+  const merged: Record<string, unknown> = {
+    ...existing,
+  };
+
+  Object.entries(incoming).forEach(([key, value]) => {
+    if (
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !== ""
+    ) {
+      merged[key] = value;
+    }
+  });
+
+  return merged as SellerApplication;
+}
 
 function getSellerApplications(): SellerApplication[] {
   if (typeof window === "undefined") return [];
@@ -296,43 +334,68 @@ function getSellerApplications(): SellerApplication[] {
       );
 
       records.forEach((seller) => {
-        const ids = Array.from(
-          getSellerIdentityIds(seller)
-        );
+        const ids = getSellerIdentityIds(seller);
+        const emails = getSellerIdentityEmails(seller);
 
-        const emails = Array.from(
-          getSellerIdentityEmails(seller)
-        );
+        /*
+         * First priority: exact seller identity.
+         */
+        const existingById = ids.size
+          ? Array.from(merged.entries()).find(
+              ([, existing]) => {
+                const existingIds =
+                  getSellerIdentityIds(existing);
 
-        const existingEntry = Array.from(
-          merged.entries()
-        ).find(([, existing]) => {
-          const existingIds =
-            getSellerIdentityIds(existing);
-
-          const existingEmails =
-            getSellerIdentityEmails(existing);
-
-          return (
-            ids.some((id) => existingIds.has(id)) ||
-            emails.some((email) =>
-              existingEmails.has(email)
+                return Array.from(ids).some((id) =>
+                  existingIds.has(id)
+                );
+              }
             )
-          );
-        });
+          : undefined;
+
+        /*
+         * Email fallback is permitted only if neither
+         * record contains a seller ID.
+         */
+        const existingByEmail =
+          !existingById && ids.size === 0
+            ? Array.from(merged.entries()).find(
+                ([, existing]) => {
+                  const existingIds =
+                    getSellerIdentityIds(existing);
+
+                  if (existingIds.size > 0) {
+                    return false;
+                  }
+
+                  const existingEmails =
+                    getSellerIdentityEmails(existing);
+
+                  return Array.from(emails).some(
+                    (email) =>
+                      existingEmails.has(email)
+                  );
+                }
+              )
+            : undefined;
+
+        const existingEntry =
+          existingById || existingByEmail;
 
         const identityKey =
           existingEntry?.[0] ||
-          ids[0] ||
-          emails[0] ||
+          Array.from(ids)[0] ||
+          Array.from(emails)[0] ||
           `seller-${merged.size}`;
 
-        const existing = existingEntry?.[1];
+        const nextSeller = existingEntry
+          ? mergeSellerRecords(
+              existingEntry[1],
+              seller
+            )
+          : seller;
 
-        merged.set(identityKey, {
-          ...existing,
-          ...seller,
-        });
+        merged.set(identityKey, nextSeller);
       });
     });
 
@@ -348,17 +411,85 @@ function getSellerApplications(): SellerApplication[] {
 }
 
 /* =========================================================
-   SELLER IDENTITY MATCHING
+   PRODUCT SELLER IDENTITY
+========================================================= */
 
-   A product can belong to a seller through:
-   - Seller application ID
-   - User ID
-   - Seller ID
-   - Profile ID
-   - Seller email
-   - Registered business/contact name
+function getProductSellerIds(
+  product: SharedSellerProduct
+): string[] {
+  const record = product as Record<string, unknown>;
 
-   Exact normalized matching is used.
+  /*
+   * sellerId is the primary identifier.
+   * Other fields support older product records.
+   */
+  const possibleIds = [
+    record.sellerId,
+    record.seller_id,
+    record.sellerUserId,
+    record.seller_user_id,
+    record.userId,
+    record.user_id,
+    record.profileId,
+    record.profile_id,
+    record.ownerId,
+    record.accountId,
+  ];
+
+  return possibleIds
+    .map(normalizeId)
+    .filter(Boolean);
+}
+
+function getProductSellerEmails(
+  product: SharedSellerProduct
+): string[] {
+  const record = product as Record<string, unknown>;
+
+  const possibleEmails = [
+    record.sellerEmail,
+    record.seller_email,
+    record.ownerEmail,
+    record.owner_email,
+    record.contactEmail,
+    record.contact_email,
+  ];
+
+  return possibleEmails
+    .map(normalize)
+    .filter(Boolean);
+}
+
+function getProductSellerNames(
+  product: SharedSellerProduct
+): string[] {
+  const record = product as Record<string, unknown>;
+
+  const possibleNames = [
+    record.sellerName,
+    record.seller_name,
+    record.businessName,
+    record.business_name,
+    record.ownerName,
+    record.owner_name,
+  ];
+
+  return possibleNames
+    .map(normalize)
+    .filter(Boolean);
+}
+
+/* =========================================================
+   STRICT SELLER IDENTITY MATCHING
+
+   Matching priority:
+   1. If product has a seller ID, match exact ID only.
+   2. Otherwise, use seller email.
+   3. Otherwise, use seller name.
+
+   This prevents a product belonging to one seller from
+   being published under another seller just because they
+   share the same email address or contact name.
 ========================================================= */
 
 function productBelongsToSeller(
@@ -369,37 +500,36 @@ function productBelongsToSeller(
   const sellerEmails = getSellerIdentityEmails(seller);
   const sellerNames = getSellerIdentityNames(seller);
 
-  const productSellerId = normalizeId(
-    product.sellerId
-  );
+  const productIds = getProductSellerIds(product);
+  const productEmails = getProductSellerEmails(product);
+  const productNames = getProductSellerNames(product);
 
-  const productSellerEmail = normalize(
-    product.sellerEmail
-  );
-
-  const productSellerName = normalize(
-    product.sellerName
-  );
-
-  if (
-    productSellerId &&
-    sellerIds.has(productSellerId)
-  ) {
-    return true;
+  /*
+   * If the product has an ID, it must match.
+   * Do not fall back to email or name after an ID mismatch.
+   */
+  if (productIds.length > 0) {
+    return productIds.some((id) =>
+      sellerIds.has(id)
+    );
   }
 
-  if (
-    productSellerEmail &&
-    sellerEmails.has(productSellerEmail)
-  ) {
-    return true;
+  /*
+   * Email fallback only for older records without IDs.
+   */
+  if (productEmails.length > 0) {
+    return productEmails.some((email) =>
+      sellerEmails.has(email)
+    );
   }
 
-  if (
-    productSellerName &&
-    sellerNames.has(productSellerName)
-  ) {
-    return true;
+  /*
+   * Last-resort name fallback for older records.
+   */
+  if (productNames.length > 0) {
+    return productNames.some((name) =>
+      sellerNames.has(name)
+    );
   }
 
   return false;
@@ -421,7 +551,8 @@ function isApprovedSeller(
   ];
 
   return possibleStatuses.some(
-    (status) => normalize(status) === "approved"
+    (status) =>
+      normalizeStatus(status) === "approved"
   );
 }
 
@@ -441,15 +572,12 @@ function hasApprovedSellerAccount(
 
    A seller product appears publicly only when:
 
-   1. The matching seller registration is approved.
+   1. Matching seller registration is approved.
    2. Admin product approval is Approved.
    3. Product status is Active or Pending Review.
    4. Available stock is greater than zero.
 
-   IMPORTANT:
-   Admin approval is controlled by adminStatus.
-   The seller-side status can still be Pending Review
-   because the current Admin flow updates adminStatus.
+   Seller approval and product approval are separate checks.
 ========================================================= */
 
 function isPubliclyEligibleProduct(
@@ -459,10 +587,20 @@ function isPubliclyEligibleProduct(
   const sellerApproved =
     hasApprovedSellerAccount(product, sellers);
 
-  const adminApproved =
-    normalize(product.adminStatus) === "approved";
+  const productRecord =
+    product as Record<string, unknown>;
 
-  const productStatus = normalize(product.status);
+  const adminStatus = getFirstDefined(
+    productRecord.adminStatus,
+    productRecord.adminApprovalStatus,
+    productRecord.approvalStatus
+  );
+
+  const adminApproved =
+    normalizeStatus(adminStatus) === "approved";
+
+  const productStatus =
+    normalizeStatus(product.status);
 
   const productStatusAllowed = [
     "active",
@@ -484,9 +622,6 @@ function isPubliclyEligibleProduct(
 
 /* =========================================================
    READ SHARED SELLER PRODUCTS
-
-   This key must match the key used by SellerProductsPage
-   and Admin Marketplace.
 ========================================================= */
 
 export function getSellerProducts(): SharedSellerProduct[] {
@@ -501,9 +636,23 @@ export function getSellerProducts(): SharedSellerProduct[] {
 
     const parsed: unknown = JSON.parse(saved);
 
-    if (!Array.isArray(parsed)) return [];
+    /*
+     * Support both the standard array and common
+     * wrapped storage formats.
+     */
+    let records: unknown[] = [];
 
-    return parsed.filter(
+    if (Array.isArray(parsed)) {
+      records = parsed;
+    } else if (isObject(parsed)) {
+      if (Array.isArray(parsed.products)) {
+        records = parsed.products;
+      } else if (Array.isArray(parsed.data)) {
+        records = parsed.data;
+      }
+    }
+
+    return records.filter(
       (product): product is SharedSellerProduct =>
         isObject(product) &&
         (
@@ -553,10 +702,12 @@ function toMarketplaceProduct(
 
   const image = validImages[0] || "🛠️";
 
-  const price = Math.max(
-    0,
-    Number(product.price) || 0
-  );
+  const rawPrice = Number(product.price);
+
+  const price =
+    Number.isFinite(rawPrice) && rawPrice >= 0
+      ? rawPrice
+      : 0;
 
   const originalPriceValue = Number(
     product.originalPrice
@@ -568,10 +719,12 @@ function toMarketplaceProduct(
       ? originalPriceValue
       : price;
 
-  const stock = Math.max(
-    0,
-    Number(product.stock) || 0
-  );
+  const rawStock = Number(product.stock);
+
+  const stock =
+    Number.isFinite(rawStock) && rawStock > 0
+      ? rawStock
+      : 0;
 
   const category = getFirstNonEmpty(
     product.category,
@@ -583,17 +736,46 @@ function toMarketplaceProduct(
     "Seller Product"
   );
 
-  /*
-   * Prefix seller IDs to prevent collisions with
-   * static accessory catalogue IDs.
-   */
   const marketplaceId =
     `seller-${String(product.id)}`;
 
-  const description = getFirstNonEmpty(
-    product.description,
-    "Product listed by an approved OneService seller."
-  );
+  const description =
+    typeof product.description === "string"
+      ? product.description.trim()
+      : "";
+
+  const highlights = Array.isArray(product.highlights)
+    ? product.highlights
+        .filter(
+          (item): item is string =>
+            typeof item === "string" &&
+            item.trim().length > 0
+        )
+        .map((item) => item.trim())
+    : [];
+
+  const specifications = Array.isArray(
+    product.specifications
+  )
+    ? product.specifications
+        .filter((item): item is {
+          label: string;
+          value: string;
+        } => {
+          if (!isObject(item)) return false;
+
+          return (
+            typeof item.label === "string" &&
+            typeof item.value === "string" &&
+            item.label.trim().length > 0 &&
+            item.value.trim().length > 0
+          );
+        })
+        .map((item) => ({
+          label: item.label.trim(),
+          value: item.value.trim(),
+        }))
+    : [];
 
   return {
     id: marketplaceId,
@@ -617,32 +799,16 @@ function toMarketplaceProduct(
     badge: "Seller Product",
 
     description,
-
-    highlights: [
-      description,
-      `SKU: ${product.sku || "Not specified"}`,
-      "Check product details before ordering.",
-    ],
-
-    specifications: [
-      {
-        label: "Product category",
-        value: category,
-      },
-      {
-        label: "SKU",
-        value: product.sku || "Not specified",
-      },
-      {
-        label: "Available stock",
-        value: String(stock),
-      },
-    ],
+    highlights,
+    specifications,
 
     inStock: stock > 0,
 
     fastDelivery: false,
     installationAvailable: false,
+
+    sellerId: product.sellerId,
+    sellerName: product.sellerName,
   } satisfies AccessoryProduct;
 }
 
@@ -691,7 +857,9 @@ export function getMarketplaceCategories():
   const categories = [...accessoryCategories];
 
   const existingSlugs = new Set(
-    categories.map((item) => normalize(item.slug))
+    categories.map((item) =>
+      normalize(item.slug)
+    )
   );
 
   const approvedProducts =
