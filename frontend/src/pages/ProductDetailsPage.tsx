@@ -972,7 +972,7 @@ function ProductDetailsPage() {
         </div>
       )}
 
-      {/* RELATED PRODUCTS */}
+          {/* RELATED PRODUCTS */}
       <section className="related-products-section">
         <div className="related-heading">
           <div>
@@ -986,40 +986,51 @@ function ProductDetailsPage() {
           </Link>
         </div>
 
-        <div className="related-products-grid">
-          {relatedProducts.map((relatedProduct) => (
-            <Link
-              key={relatedProduct.id}
-              to={`/accessories-sales/products/${relatedProduct.id}`}
-              className="related-product-card"
-            >
-              <div className="related-product-image">
-                {relatedProduct.image.startsWith("http") ||
+        {relatedProducts.length > 0 ? (
+          <div className="related-products-grid">
+            {relatedProducts.map((relatedProduct) => (
+              <Link
+                key={relatedProduct.id}
+                to={`/accessories-sales/products/${relatedProduct.id}`}
+                className="related-product-card"
+              >
+                <div className="related-product-image">
+                  {relatedProduct.image.startsWith("http") ||
                   relatedProduct.image.startsWith("data:") ? (
-                  <img
-                    src={relatedProduct.image}
-                    alt={relatedProduct.name}
-                  />
-                ) : (
-                  <span>{relatedProduct.image}</span>
-                )}
-              </div>
+                    <img
+                      src={relatedProduct.image}
+                      alt={relatedProduct.name}
+                    />
+                  ) : (
+                    <span>{relatedProduct.image}</span>
+                  )}
+                </div>
 
-              <span>{relatedProduct.category}</span>
-              <h3>{relatedProduct.name}</h3>
+                <div className="related-product-content">
+                  <span className="related-product-category">
+                    {relatedProduct.category}
+                  </span>
 
-              <div className="related-rating">
-                <span>{relatedProduct.rating}</span>
-                <Star size={13} fill="currentColor" />
-                <small>({relatedProduct.reviews})</small>
-              </div>
+                  <h3>{relatedProduct.name}</h3>
 
-              <strong>
-                ₹{relatedProduct.price.toLocaleString("en-IN")}
-              </strong>
-            </Link>
-          ))}
-        </div>
+                  <div className="related-rating">
+                    <span>{relatedProduct.rating}</span>
+                    <Star size={13} fill="currentColor" />
+                    <small>({relatedProduct.reviews})</small>
+                  </div>
+
+                  <strong>
+                    ₹{relatedProduct.price.toLocaleString("en-IN")}
+                  </strong>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="related-products-empty">
+            No related products available at the moment.
+          </div>
+        )}
       </section>
 
       {/* CONTINUE SHOPPING */}

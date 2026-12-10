@@ -231,6 +231,214 @@ function parseProductStorage(
 }
 
 /* =========================================================
+   CURRENT SELLER IDENTITY + OWNERSHIP
+
+   Both seller screens use this resolver so product ownership
+   is consistent even when older pages wrote different profile
+   storage-key variants.
+========================================================= */
+
+export interface SellerIdentity {
+  id: string;
+  name: string;
+  email: string;
+}
+
+function readStoredObject(key: string): Record<string, unknown> | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return isObject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function firstText(...values: unknown[]): string {
+  for (const value of values) {
+    const text = String(value ?? "").trim();
+    if (text) return text;
+  }
+  return "";
+}
+
+export function getSellerApplications(): Record<string, unknown>[] {
+  if (typeof window === "undefined") return [];
+  const keys = ["oneservice_seller_applications", "oneservice_seller_application", "oneservice_partner_application"];
+  const merged = new Map<string, Record<string, unknown>>();
+  for (const key of keys) {
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(key) || "null");
+      const records = Array.isArray(parsed) ? parsed : isObject(parsed) ? [parsed] : [];
+      for (const record of records) {
+        if (!isObject(record)) continue;
+        const id = firstText(record.id, record.sellerId, record.applicationId);
+        if (!id) continue;
+        merged.set(id, { ...(merged.get(id) ?? {}), ...record, id });
+      }
+    } catch { /* ignore malformed legacy data */ }
+  }
+  return [...merged.values()];
+}
+
+/**
+ * Explicit account-to-application links for accounts whose login identifier
+ * differs from the contact mobile stored on the approved seller application.
+ * Keep this mapping limited to confirmed links; do not infer ownership by name.
+ */
+const CONFIRMED_SELLER_ACCOUNT_LINKS: Record<string, string> = {
+  "NOS-7386270323": "SEL-1796924499529",
+};
+
+export function getCurrentSellerApplication(): Record<string, unknown> | null {
+  if (typeof window === "undefined") return null;
+  const user = readStoredObject("oneservice_user");
+  const profile = readStoredObject("oneservice-seller-profile") ?? readStoredObject("oneservice_seller_profile") ?? readStoredObject("oneservice_seller-profile");
+  const userId = firstText(user?.id, user?.userId, user?.user_id, profile?.userId, profile?.user_id);
+  const linkedApplicationId = CONFIRMED_SELLER_ACCOUNT_LINKS[userId];
+  const applications = getSellerApplications();
+  if (linkedApplicationId) {
+    const linked = applications.find((item) => firstText(item.id, item.sellerId, item.applicationId) === linkedApplicationId);
+    if (linked) return linked;
+  }
+
+  const email = firstText(profile?.email, user?.email, user?.loginEmail).toLowerCase();
+  const mobile = firstText(profile?.mobile, profile?.phone, user?.mobile, user?.phone, user?.phoneNumber).replace(/\D/g, "");
+  const explicitSellerId = firstText(profile?.sellerId, profile?.applicationId, profile?.id);
+  return applications.find((item) => {
+    const appEmail = firstText(item.email, item.contactEmail, item.sellerEmail).toLowerCase();
+    const appMobile = firstText(item.mobile, item.phone, item.whatsapp).replace(/\D/g, "");
+    const appUserId = firstText(item.userId, item.user_id, item.accountId);
+    const appId = firstText(item.id, item.sellerId, item.applicationId);
+    if (explicitSellerId && appId === explicitSellerId) return true;
+    return (!!email && appEmail === email) || (!!mobile && appMobile === mobile) || (!!userId && (appUserId === userId || appId === userId));
+  }) ?? (applications.length === 1 ? applications[0] : null);
+}
+
+export function getCurrentSellerIdentity(): SellerIdentity {
+  if (typeof window === "undefined") return { id: "seller", name: "Seller", email: "" };
+  const user = readStoredObject("oneservice_user");
+  const profile = readStoredObject("oneservice-seller-profile") ?? readStoredObject("oneservice_seller_profile") ?? readStoredObject("oneservice_seller-profile");
+  const email = firstText(profile?.email, user?.email, user?.loginEmail).toLowerCase();
+  const mobile = firstText(profile?.mobile, profile?.phone, user?.mobile, user?.phone, user?.phoneNumber).replace(/\D/g, "");
+  const explicitSellerId = firstText(profile?.sellerId, profile?.applicationId, profile?.id);
+  const application = getCurrentSellerApplication() ?? undefined;
+  return {
+    id: firstText(application?.id, application?.sellerId, explicitSellerId, profile?.id, profile?.sellerId, user?.id, user?.userId, email, mobile, "seller"),
+    name: firstText(application?.businessName, application?.contactName, application?.contactPerson, application?.fullName, profile?.businessName, profile?.contactPerson, profile?.name, user?.businessName, user?.name, user?.fullName, "Seller"),
+    email: firstText(application?.email, application?.contactEmail, profile?.email, user?.email, user?.loginEmail).toLowerCase(),
+  };
+}
+
+/** Remove only the currently signed-in seller application; preserve other sellers and the shared catalogue. */
+export function removeCurrentSellerAccount(): void {
+  if (typeof window === "undefined") return;
+  const seller = getCurrentSellerIdentity();
+  const user = readStoredObject("oneservice_user");
+  const mobile = firstText(user?.mobile, user?.phone, user?.phoneNumber).replace(/\D/g, "");
+  const email = firstText(user?.email, user?.loginEmail).toLowerCase();
+  const matchesCurrent = (item: Record<string, unknown>) => {
+    const id = firstText(item.id, item.sellerId, item.applicationId);
+    const itemEmail = firstText(item.email, item.contactEmail, item.sellerEmail).toLowerCase();
+    const itemMobile = firstText(item.mobile, item.phone, item.whatsapp).replace(/\D/g, "");
+    return (!!seller.id && id === seller.id) || (!!email && itemEmail === email) || (!!mobile && itemMobile === mobile);
+  };
+  const remaining = getSellerApplications().filter((item) => !matchesCurrent(item));
+  localStorage.setItem("oneservice_seller_applications", JSON.stringify(remaining));
+  const latest = remaining[remaining.length - 1];
+  if (latest) {
+    localStorage.setItem("oneservice_seller_application", JSON.stringify(latest));
+    localStorage.setItem("oneservice_partner_application", JSON.stringify(latest));
+  } else {
+    localStorage.removeItem("oneservice_seller_application");
+    localStorage.removeItem("oneservice_partner_application");
+  }
+  ["oneservice-seller-profile", "oneservice_seller-profile", "oneservice_seller_profile"].forEach((key) => localStorage.removeItem(key));
+  const workspace = readStoredObject("oneservice_workspace_role");
+  if (workspace && normalizeText(workspace.role) === "seller") localStorage.removeItem("oneservice_workspace_role");
+  window.dispatchEvent(new Event("oneservice-seller-change"));
+  window.dispatchEvent(new Event("oneservice-workspace-change"));
+  window.dispatchEvent(new Event("oneservice-seller-products-updated"));
+}
+
+
+/** A product belongs to this seller by stable ID, or by email for legacy records. */
+export function isSellerProductOwnedBy(
+  product: SellerProduct,
+  seller: SellerIdentity = getCurrentSellerIdentity(),
+): boolean {
+  const productId = String(product.sellerId ?? "").trim().toLowerCase();
+  const sellerId = String(seller.id ?? "").trim().toLowerCase();
+
+  if (productId && sellerId && productId === sellerId) return true;
+
+  const productEmail = String(product.sellerEmail ?? "").trim().toLowerCase();
+  const sellerEmail = String(seller.email ?? "").trim().toLowerCase();
+  return !!productEmail && !!sellerEmail && productEmail === sellerEmail;
+}
+
+/** Read only the current seller's records from the shared catalogue. */
+export function getSellerProductsForSeller(
+  seller: SellerIdentity = getCurrentSellerIdentity(),
+): SellerProduct[] {
+  return getSellerProducts().filter((product) =>
+    isSellerProductOwnedBy(product, seller),
+  );
+}
+
+/**
+ * Replace this seller's catalogue records without overwriting another
+ * seller's products. Product IDs are checked against cross-seller clashes.
+ */
+export function saveSellerProductsForSeller(
+  sellerProducts: SellerProduct[],
+  seller: SellerIdentity = getCurrentSellerIdentity(),
+): SellerProduct[] {
+  const catalogue = getSellerProducts();
+  const incomingIds = new Set<string>();
+
+  const incoming = sellerProducts.map((product) => {
+    const id = String(product.id);
+    if (incomingIds.has(id)) {
+      throw new Error(`Duplicate product ID: ${id}`);
+    }
+    incomingIds.add(id);
+
+    const existing = catalogue.find(
+      (item) => String(item.id) === id,
+    );
+    if (existing && !isSellerProductOwnedBy(existing, seller)) {
+      throw new Error("This product ID belongs to another seller.");
+    }
+    if (
+      (product.sellerId != null || product.sellerEmail) &&
+      !isSellerProductOwnedBy(product, seller)
+    ) {
+      throw new Error("A product cannot be saved under another seller account.");
+    }
+
+    return normalizeProduct({
+      ...(existing ?? {}),
+      ...product,
+      sellerId: seller.id,
+      sellerName: product.sellerName || seller.name,
+      sellerEmail: product.sellerEmail || seller.email,
+      id: product.id,
+      updatedAt: product.updatedAt || new Date().toISOString(),
+    });
+  });
+
+  const otherSellers = catalogue.filter(
+    (product) => !isSellerProductOwnedBy(product, seller),
+  );
+
+  const updated = [...otherSellers, ...incoming];
+  saveSellerProducts(updated);
+  return incoming;
+}
+
+/* =========================================================
    READ PRODUCT CATALOGUE
 ========================================================= */
 

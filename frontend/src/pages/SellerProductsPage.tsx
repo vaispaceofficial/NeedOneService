@@ -35,9 +35,10 @@ import {
 } from "lucide-react";
 
 import {
-    getSellerProducts,
-    saveSellerProducts,
+    getSellerProductsForSeller,
+    saveSellerProductsForSeller,
     subscribeToSellerProducts,
+    getCurrentSellerIdentity,
     type SellerProduct as SharedSellerProduct,
 } from "../data/sellerProducts";
 
@@ -73,12 +74,6 @@ interface SellerProduct {
         label: string;
         value: string;
     }[];
-}
-
-interface SellerIdentity {
-    id: string;
-    name: string;
-    email: string;
 }
 
 const MAX_IMAGES = 5;
@@ -130,114 +125,6 @@ const tabs: TabName[] = [
 
 function normalize(value: unknown): string {
     return String(value ?? "").trim().toLowerCase();
-}
-
-/* =========================================================
-   CURRENT SELLER IDENTITY
-
-   Priority:
-   1. Matched seller application ID
-   2. Seller profile ID
-   3. Logged-in user ID
-   4. Email fallback
-
-   This keeps product ownership aligned with the seller
-   record used by Admin Marketplace.
-========================================================= */
-
-function getCurrentSeller(): SellerIdentity {
-    const read = (key: string): unknown => {
-        try {
-            const value = localStorage.getItem(key);
-            return value ? JSON.parse(value) : null;
-        } catch {
-            return null;
-        }
-    };
-
-    const user = read("oneservice_user") as Record<string, unknown> | null;
-
-    const profile = read(
-        "oneservice_seller-profile",
-    ) as Record<string, unknown> | null;
-
-    const applications = [
-        read("oneservice_seller_applications"),
-        read("oneservice_seller_application"),
-        read("oneservice_partner_application"),
-    ];
-
-    const email = String(
-        profile?.email ?? user?.email ?? "",
-    ).trim();
-
-    const userId = String(
-        user?.id ?? user?.userId ?? profile?.userId ?? "",
-    ).trim();
-
-    let application: Record<string, unknown> | undefined;
-
-    for (const value of applications) {
-        const records = Array.isArray(value)
-            ? value
-            : value && typeof value === "object"
-                ? [value]
-                : [];
-
-        const match = records.find((item) => {
-            if (!item || typeof item !== "object") {
-                return false;
-            }
-
-            const record = item as Record<string, unknown>;
-
-            const recordEmail = normalize(record.email);
-            const recordUserId = String(record.userId ?? "");
-            const recordId = String(record.id ?? "");
-
-            return (
-                (!!email && recordEmail === normalize(email)) ||
-                (!!userId && (
-                    recordUserId === userId ||
-                    recordId === userId
-                ))
-            );
-        });
-
-        if (match && typeof match === "object") {
-            application = match as Record<string, unknown>;
-            break;
-        }
-    }
-
-    return {
-        id: String(
-            application?.id ??
-            profile?.id ??
-            user?.id ??
-            user?.userId ??
-            application?.userId ??
-            email ??
-            "seller",
-        ).trim(),
-
-        name: String(
-            application?.businessName ??
-            application?.contactName ??
-            application?.fullName ??
-            profile?.businessName ??
-            profile?.name ??
-            user?.name ??
-            "Seller",
-        ).trim(),
-
-        email: String(
-            application?.email ??
-            profile?.email ??
-            user?.email ??
-            "",
-        ).trim(),
-    };
 }
 
 /* =========================================================
@@ -366,7 +253,7 @@ function normalizeProduct(value: SharedSellerProduct): SellerProduct {
 
 function readProducts(): SellerProduct[] {
     try {
-        return getSellerProducts().map(normalizeProduct);
+        return getSellerProductsForSeller(getCurrentSellerIdentity()).map(normalizeProduct);
     } catch (error) {
         console.error("Could not read seller products:", error);
         return [];
@@ -385,7 +272,7 @@ function persistProducts(products: SellerProduct[]): void {
         }),
     );
 
-    saveSellerProducts(sharedProducts);
+    saveSellerProductsForSeller(sharedProducts, getCurrentSellerIdentity());
 }
 
 /* =========================================================
@@ -521,6 +408,7 @@ export default function SellerProductsPage() {
     const [products, setProducts] = useState<SellerProduct[]>(
         readProducts,
     );
+    const hasInitializedProductsRef = useRef(false);
 
     const [activeTab, setActiveTab] = useState<TabName>("All Products");
     const [search, setSearch] = useState("");
@@ -560,6 +448,13 @@ export default function SellerProductsPage() {
     ===================================================== */
 
     useEffect(() => {
+        // Do not write the initial seller-filtered snapshot back to storage.
+        // This prevents an empty/late identity from clearing existing records.
+        if (!hasInitializedProductsRef.current) {
+            hasInitializedProductsRef.current = true;
+            return;
+        }
+
         try {
             persistProducts(products);
         } catch (error) {
@@ -577,7 +472,18 @@ export default function SellerProductsPage() {
 
     useEffect(() => {
         return subscribeToSellerProducts((sharedProducts) => {
-            const normalized = sharedProducts.map(normalizeProduct);
+            const seller = getCurrentSellerIdentity();
+            const normalized = sharedProducts
+                .filter((product) => {
+                    const productSellerId = String(product.sellerId ?? "").trim().toLowerCase();
+                    const sellerId = seller.id.trim().toLowerCase();
+                    const productEmail = String(product.sellerEmail ?? "").trim().toLowerCase();
+                    return (
+                        (!!productSellerId && productSellerId === sellerId) ||
+                        (!!productEmail && !!seller.email && productEmail === seller.email.trim().toLowerCase())
+                    );
+                })
+                .map(normalizeProduct);
 
             setProducts((current) =>
                 JSON.stringify(current) === JSON.stringify(normalized)
@@ -966,7 +872,7 @@ export default function SellerProductsPage() {
             )
             : undefined;
 
-        const seller = getCurrentSeller();
+        const seller = getCurrentSellerIdentity();
 
         const previousAdminStatus = normalize(existing?.adminStatus);
 
@@ -1327,7 +1233,7 @@ export default function SellerProductsPage() {
             return;
         }
 
-        const seller = getCurrentSeller();
+        const seller = getCurrentSellerIdentity();
 
         const newProducts: SellerProduct[] = [];
 

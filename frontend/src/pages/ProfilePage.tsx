@@ -33,6 +33,7 @@ import {
     Send,
 } from "lucide-react";
 import "./ProfilePage.css";
+import { getCurrentSellerApplication } from "../data/sellerProducts";
 
 /* =========================================================
    TYPES
@@ -238,7 +239,6 @@ const DEFAULT_SETTINGS: AccountSettings = {
 };
 
 const PROFESSIONAL_APPLICATION_KEY = "oneservice_professional_application";
-const SELLER_APPLICATION_KEY = "oneservice_seller_application";
 const VENDOR_APPLICATION_KEY = "oneservice_vendor";
 
 const STUDENT_APPLICATION_KEYS = [
@@ -421,22 +421,8 @@ function readProfessionalApplication(): ProfessionalApplication | null {
 
 function readSellerApplication(): SellerApplication | null {
     try {
-        const saved = localStorage.getItem(SELLER_APPLICATION_KEY);
-        if (!saved) return null;
-
-        const application = JSON.parse(saved) as SellerApplication;
-        if (!application || typeof application !== "object") return null;
-
-        const hasSellerDetails = Boolean(
-            application.businessName?.trim() ||
-            application.storeName?.trim() ||
-            application.companyName?.trim() ||
-            application.ownerName?.trim() ||
-            application.fullName?.trim() ||
-            application.name?.trim(),
-        );
-
-        return hasSellerDetails ? application : null;
+        const match = getCurrentSellerApplication();
+        return match ? (match as unknown as SellerApplication) : null;
     } catch {
         return null;
     }

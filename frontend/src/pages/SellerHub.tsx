@@ -30,8 +30,13 @@ import {
 
 import {
   getSellerProducts,
+  getSellerProductsForSeller,
+  isSellerProductOwnedBy,
+  getCurrentSellerIdentity,
+  getSellerApplications,
   saveSellerProducts,
   subscribeToSellerProducts,
+  removeCurrentSellerAccount,
   type SellerProduct,
 } from "../data/sellerProducts";
 
@@ -120,20 +125,25 @@ function getDefaultSellerProfile(): SellerProfileDetails {
 
 function getInitialSellerProfile(): SellerProfileDetails {
   const defaults = getDefaultSellerProfile();
-
   try {
-    const saved = localStorage.getItem(SELLER_PROFILE_KEY);
-
-    if (!saved) return defaults;
-
-    const parsed = JSON.parse(saved) as Partial<SellerProfileDetails>;
-
+    const saved = localStorage.getItem(SELLER_PROFILE_KEY) || localStorage.getItem("oneservice_seller_profile") || localStorage.getItem("oneservice_seller-profile");
+    const parsed = saved ? JSON.parse(saved) as Partial<SellerProfileDetails> : {};
+    const identity = getCurrentSellerIdentity();
+    const application = getSellerApplications().find((item) => String(item.id ?? item.sellerId ?? item.applicationId ?? "") === identity.id);
+    const applicationProfile: Partial<SellerProfileDetails> = application ? {
+      businessName: String(application.businessName ?? application.storeName ?? application.companyName ?? ""),
+      contactPerson: String(application.contactName ?? application.contactPerson ?? application.fullName ?? application.ownerName ?? ""),
+      email: String(application.email ?? application.contactEmail ?? ""),
+      phone: String(application.mobile ?? application.phone ?? ""),
+      address: String(application.address ?? ""),
+      gstin: String(application.gstin ?? application.gstNumber ?? ""),
+    } : {};
+    const merged = { ...defaults, ...applicationProfile, ...parsed };
     return {
-      ...defaults,
-      ...parsed,
-      contactPerson: defaults.contactPerson || parsed.contactPerson || "",
-      email: defaults.email || parsed.email || "",
-      phone: defaults.phone || parsed.phone || "",
+      ...merged,
+      contactPerson: merged.contactPerson || defaults.contactPerson || "",
+      email: merged.email || defaults.email || "",
+      phone: merged.phone || defaults.phone || "",
     };
   } catch (error) {
     console.error("Could not load seller profile:", error);
@@ -253,7 +263,7 @@ export default function SellerHub() {
   const navigate = useNavigate();
 
   const [products, setProducts] = useState<Product[]>(() =>
-    getSellerProducts().map(toHubProduct),
+    getSellerProductsForSeller(getCurrentSellerIdentity()).map(toHubProduct),
   );
 
   const [inventorySearch, setInventorySearch] = useState("");
@@ -291,7 +301,12 @@ export default function SellerHub() {
   // SellerProductsPage and SellerHub now receive the same product updates.
   useEffect(() => {
     return subscribeToSellerProducts((updatedProducts) => {
-      setProducts(updatedProducts.map(toHubProduct));
+      const seller = getCurrentSellerIdentity();
+      setProducts(
+        updatedProducts
+          .filter((product) => isSellerProductOwnedBy(product, seller))
+          .map(toHubProduct),
+      );
     });
   }, []);
 
@@ -398,7 +413,8 @@ export default function SellerHub() {
 
       const productExists = storedProducts.some(
         (product) =>
-          String(product.id) === String(activeProductId),
+          String(product.id) === String(activeProductId) &&
+          isSellerProductOwnedBy(product, getCurrentSellerIdentity()),
       );
 
       if (!productExists) {
@@ -409,7 +425,10 @@ export default function SellerHub() {
       }
 
       const updated = storedProducts.map((product) => {
-        if (String(product.id) !== String(activeProductId)) {
+        if (
+          String(product.id) !== String(activeProductId) ||
+          !isSellerProductOwnedBy(product, getCurrentSellerIdentity())
+        ) {
           return product;
         }
 
@@ -426,7 +445,11 @@ export default function SellerHub() {
       try {
         saveSellerProducts(updated);
 
-        setProducts(updated.map(toHubProduct));
+        setProducts(
+          updated
+            .filter((product) => isSellerProductOwnedBy(product, getCurrentSellerIdentity()))
+            .map(toHubProduct),
+        );
 
         setFeedback(
           "Stock quantity updated. Product approval status has been preserved.",
@@ -484,7 +507,8 @@ export default function SellerHub() {
     if (modalMode === "edit" && activeProductId !== null) {
       const productExists = storedProducts.some(
         (product) =>
-          String(product.id) === String(activeProductId),
+          String(product.id) === String(activeProductId) &&
+          isSellerProductOwnedBy(product, getCurrentSellerIdentity()),
       );
 
       if (!productExists) {
@@ -495,7 +519,10 @@ export default function SellerHub() {
       }
 
       const updated = storedProducts.map((product) => {
-        if (String(product.id) !== String(activeProductId)) {
+        if (
+          String(product.id) !== String(activeProductId) ||
+          !isSellerProductOwnedBy(product, getCurrentSellerIdentity())
+        ) {
           return product;
         }
 
@@ -514,7 +541,11 @@ export default function SellerHub() {
       try {
         saveSellerProducts(updated);
 
-        setProducts(updated.map(toHubProduct));
+        setProducts(
+          updated
+            .filter((product) => isSellerProductOwnedBy(product, getCurrentSellerIdentity()))
+            .map(toHubProduct),
+        );
 
         setFeedback("Product details updated successfully.");
 
@@ -568,7 +599,10 @@ export default function SellerHub() {
 
       localStorage.setItem(
         SELLER_PROFILE_KEY,
-        JSON.stringify(updatedProfile),
+        JSON.stringify({
+          ...updatedProfile,
+          id: getCurrentSellerIdentity().id,
+        }),
       );
 
       setSellerProfile(updatedProfile);
@@ -605,47 +639,21 @@ export default function SellerHub() {
    */
   const removeAccount = () => {
     if (removingAccount) return;
-
     setRemoveError("");
     setRemovingAccount(true);
-
     try {
-      const sellerKeys = [
-        "oneservice-seller-profile",
-        "oneservice_seller_profile",
-        "oneservice_seller_application",
-        "oneservice_seller_applications",
-        "oneservice_partner_application",
-        "oneservice_workspace_role",
-      ];
-
-      sellerKeys.forEach((key) => {
-        localStorage.removeItem(key);
-      });
-
-      // Shared product catalogue is deliberately preserved.
-      // Do not remove:
-      // oneservice_seller_products
-      // oneservice-seller-products
-
-      window.dispatchEvent(new Event("oneservice-seller-change"));
-      window.dispatchEvent(new Event("oneservice-workspace-change"));
-
+      removeCurrentSellerAccount();
       setSellerProfile({ ...emptySellerProfile });
       setDraftSellerProfile({ ...emptySellerProfile });
       setProducts([]);
       setIsEditingSellerProfile(false);
       setProfileOpen(false);
       setShowRemoveConfirmation(false);
-      setFeedback("");
-
-      navigate("/seller/products", { replace: true });
+      setFeedback("Seller account removed successfully.");
+      navigate("/profile", { replace: true });
     } catch (error) {
       console.error("Could not remove seller account:", error);
-
-      setRemoveError(
-        "Unable to remove seller account data from this browser. Please try again.",
-      );
+      setRemoveError("Unable to remove seller account. Please try again.");
     } finally {
       setRemovingAccount(false);
     }

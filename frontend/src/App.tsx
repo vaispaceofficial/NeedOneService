@@ -337,12 +337,6 @@ function Navbar() {
       title: "Join as a Student",
       description: "Learn, train and build your skills",
     },
-    {
-      path: "/register-tutor",
-      icon: "📚",
-      title: "Join as a Tutor",
-      description: "Teach and share your expertise",
-    },
   ];
 
   return (
