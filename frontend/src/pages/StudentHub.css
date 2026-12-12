@@ -2272,3 +2272,109 @@
   }
 }
 
+
+/* Internship opportunities in Student Hub */
+.sh-internship-section { overflow: hidden; }
+.sh-internship-notice,
+.sh-internship-error {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 14px;
+    margin: 0 0 16px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+.sh-internship-notice { color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; }
+.sh-internship-error { color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; }
+.sh-internship-error button,
+.sh-internship-refresh {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: #2563eb;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.sh-internship-list { display: grid; gap: 16px; }
+.sh-internship-card {
+    padding: 20px;
+    border: 1px solid #e5eaf2;
+    border-radius: 16px;
+    background: #fff;
+}
+.sh-internship-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+.sh-internship-domain {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 999px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+.sh-internship-card h3 { margin: 10px 0 4px; color: #172b4d; font-size: 19px; }
+.sh-internship-company { margin: 0; color: #64748b; font-size: 13px; }
+.sh-internship-application-state {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: #166534;
+    background: #f0fdf4;
+    font-size: 11px;
+    font-weight: 700;
+}
+.sh-internship-application-state.is-applied { color: #1d4ed8; background: #eff6ff; }
+.sh-internship-description { margin: 15px 0; color: #475569; font-size: 13px; line-height: 1.7; }
+.sh-internship-meta { display: flex; flex-wrap: wrap; gap: 9px 16px; margin: 14px 0; }
+.sh-internship-meta span { display: inline-flex; align-items: center; gap: 6px; color: #526178; font-size: 12px; }
+.sh-internship-detail { margin-top: 13px; color: #475569; font-size: 13px; }
+.sh-internship-detail > strong { display: block; margin-bottom: 6px; color: #243b5a; }
+.sh-internship-detail p { margin: 0; line-height: 1.65; white-space: pre-line; }
+.sh-internship-detail ul { margin: 5px 0 0; padding-left: 19px; line-height: 1.7; }
+.sh-internship-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+.sh-internship-apply-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    background: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.sh-internship-apply-btn:hover { background: #1d4ed8; }
+.sh-internship-apply-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+.sh-internship-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    color: #64748b;
+    text-align: center;
+}
+.sh-internship-empty > svg { color: #2563eb; }
+.sh-internship-empty h3 { margin: 12px 0 5px; color: #243b5a; font-size: 16px; }
+.sh-internship-empty p { max-width: 500px; margin: 0; font-size: 13px; line-height: 1.65; }
+.sh-internship-refresh { margin: 14px 0 0; }
+@media (max-width: 600px) {
+    .sh-internship-card { padding: 15px; }
+    .sh-internship-card-top { flex-direction: column; }
+    .sh-internship-actions { justify-content: stretch; }
+    .sh-internship-apply-btn { width: 100%; }
+}

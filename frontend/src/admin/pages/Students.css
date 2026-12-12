@@ -1116,3 +1116,249 @@
     flex: 1;
   }
 }
+
+
+/* =========================================
+   STUDENTS + INTERNSHIPS TABS
+========================================= */
+
+.admin-students-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-students-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-students-tabs button.active {
+  border-bottom-color: #2563eb;
+  color: #2563eb;
+}
+
+.admin-students-tabs button span {
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+}
+
+/* =========================================
+   INTERNSHIP FORM
+========================================= */
+
+.admin-internship-modal {
+  width: min(100%, 950px);
+}
+
+.admin-internship-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 16px;
+}
+
+.admin-internship-form-grid label,
+.admin-internship-full-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-internship-form-grid input,
+.admin-internship-form-grid select,
+.admin-internship-full-field input,
+.admin-internship-full-field select,
+.admin-internship-full-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #dbe3ee;
+  border-radius: 8px;
+  outline: none;
+  background: #f8fafc;
+  color: #172b4d;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.admin-internship-full-field {
+  margin-bottom: 16px;
+}
+
+.admin-internship-full-field textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.6;
+}
+
+.admin-internship-form-grid input:focus,
+.admin-internship-form-grid select:focus,
+.admin-internship-full-field input:focus,
+.admin-internship-full-field select:focus,
+.admin-internship-full-field textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.admin-internship-full-field small,
+.admin-student-detail-section > small {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.admin-student-detail-section > p {
+  margin: -6px 0 15px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   DOMAIN SELECTION
+========================================= */
+
+.admin-internship-domain-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 14px 0;
+}
+
+.admin-internship-domain-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-internship-domain-option:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.admin-internship-domain-option input {
+  width: 15px;
+  height: 15px;
+  accent-color: #2563eb;
+}
+
+.admin-internship-domain-option:has(input:checked) {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* =========================================
+   INTERNSHIP RULES
+========================================= */
+
+.admin-internship-rules {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.admin-internship-rules h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1d4ed8;
+}
+
+.admin-internship-rules ul {
+  padding-left: 20px;
+  margin: 12px 0 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+/* =========================================
+   MATCHING INTERNSHIPS IN PROFILE
+========================================= */
+
+.admin-student-matched-internships {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-student-matched-internships > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 9px;
+  background: #f8fbff;
+}
+
+.admin-student-matched-internships strong {
+  color: #102b4e;
+  font-size: 13px;
+}
+
+.admin-student-matched-internships span {
+  color: #475569;
+  font-size: 12px;
+}
+
+.admin-student-matched-internships small {
+  color: #2563eb;
+  font-size: 11px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .admin-students-tabs {
+    overflow-x: auto;
+  }
+
+  .admin-students-tabs button {
+    white-space: nowrap;
+    padding: 12px;
+  }
+
+  .admin-internship-form-grid,
+  .admin-internship-domain-options,
+  .admin-student-matched-internships {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-internship-modal {
+    max-height: 94vh;
+  }
+}
