@@ -1,13 +1,13 @@
 
-/* =========================================
+/* =========================================================
    NEED ONE SERVICE — ADMIN STUDENTS
-   Student Management Dashboard
-   Blue + White | Neulis Sans | Responsive
-========================================= */
+   Student Management + Internship Management
+   Neulis Sans | Blue & White | Responsive
+   ========================================================= */
 
-/* =========================================
-   BASE MODULE STYLES
-========================================= */
+/* =========================================================
+   1. BASE STYLES
+   ========================================================= */
 
 .admin-module-page {
   width: 100%;
@@ -44,7 +44,7 @@
 
 .admin-module-header h1 {
   margin: 0 0 6px;
-  color: #102b4e;
+  color: #172b4d;
   font-size: 26px;
   font-weight: 700;
 }
@@ -56,41 +56,67 @@
   line-height: 1.6;
 }
 
-/* =========================================
-   REFRESH BUTTON
-========================================= */
+/* =========================================================
+   2. BUTTONS
+   ========================================================= */
 
-.admin-students-refresh {
+.admin-students-refresh,
+.admin-module-primary-button,
+.admin-student-modal-button,
+.admin-students-pagination button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 40px;
   padding: 0 15px;
-  border: 1px solid #dbeafe;
   border-radius: 9px;
-  background: #eff6ff;
-  color: #2563eb;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: all 0.2s ease;
+}
+
+.admin-students-refresh {
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: #2563eb;
 }
 
 .admin-students-refresh:hover {
-  background: #dbeafe;
   border-color: #93c5fd;
+  background: #dbeafe;
 }
 
 .admin-students-refresh:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* =========================================
-   STATISTICS
-========================================= */
+.admin-module-primary-button {
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.admin-module-primary-button:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.admin-module-primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   3. STATISTICS
+   ========================================================= */
 
 .admin-module-stats {
   display: grid;
@@ -100,16 +126,15 @@
 }
 
 .admin-module-stat {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
   padding: 20px;
-  background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 13px;
+  background: #fff;
   box-shadow: 0 3px 12px rgba(16, 43, 78, 0.04);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -133,23 +158,23 @@
 }
 
 .admin-module-stat strong {
-  color: #102b4e;
+  color: #172b4d;
   font-size: 27px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
-/* =========================================
-   MAIN CONTENT CARD
-========================================= */
+/* =========================================================
+   4. MAIN CONTENT CARD
+   ========================================================= */
 
 .admin-module-card {
   min-width: 0;
   padding: 22px;
-  background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
+  background: #fff;
   box-shadow: 0 3px 12px rgba(16, 43, 78, 0.04);
 }
 
@@ -164,7 +189,7 @@
 
 .admin-module-card-header h2 {
   margin: 0 0 6px;
-  color: #102b4e;
+  color: #172b4d;
   font-size: 18px;
   font-weight: 700;
 }
@@ -190,9 +215,9 @@
   white-space: nowrap;
 }
 
-/* =========================================
-   SEARCH AND FILTER TOOLBAR
-========================================= */
+/* =========================================================
+   5. SEARCH AND FILTER TOOLBAR
+   ========================================================= */
 
 .admin-module-toolbar {
   display: flex;
@@ -210,9 +235,9 @@
   width: min(100%, 390px);
   min-height: 43px;
   padding: 0 13px;
-  background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 9px;
+  background: #f8fafc;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -260,9 +285,9 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
 }
 
-/* =========================================
-   STUDENT TABLE
-========================================= */
+/* =========================================================
+   6. STUDENT TABLE
+   ========================================================= */
 
 .admin-students-table-wrapper {
   width: 100%;
@@ -315,9 +340,7 @@
   background: #f8fbff;
 }
 
-/* =========================================
-   STUDENT NAME AND AVATAR
-========================================= */
+/* Student name */
 
 .admin-student-name {
   display: flex;
@@ -350,7 +373,7 @@
 }
 
 .admin-student-name strong {
-  color: #102b4e;
+  color: #172b4d;
   font-size: 13px;
   font-weight: 650;
 }
@@ -360,9 +383,7 @@
   font-size: 11px;
 }
 
-/* =========================================
-   STUDENT CONTACT
-========================================= */
+/* Student contact */
 
 .admin-student-contact {
   display: flex;
@@ -385,9 +406,7 @@
   color: #94a3b8;
 }
 
-/* =========================================
-   REGISTRATION DATE
-========================================= */
+/* Registration date */
 
 .admin-student-date {
   display: inline-flex;
@@ -402,9 +421,9 @@
   color: #94a3b8;
 }
 
-/* =========================================
-   STATUS BADGES
-========================================= */
+/* =========================================================
+   7. STATUS BADGES
+   ========================================================= */
 
 .admin-student-status {
   display: inline-flex;
@@ -443,9 +462,9 @@
   color: #6d28d9;
 }
 
-/* =========================================
-   STUDENT ACTION BUTTONS
-========================================= */
+/* =========================================================
+   8. STUDENT ACTION BUTTONS
+   ========================================================= */
 
 .admin-student-actions {
   display: flex;
@@ -523,9 +542,9 @@
   cursor: not-allowed;
 }
 
-/* =========================================
-   EMPTY STATE
-========================================= */
+/* =========================================================
+   9. EMPTY AND LOADING STATES
+   ========================================================= */
 
 .admin-module-empty {
   display: flex;
@@ -545,7 +564,7 @@
 
 .admin-module-empty h3 {
   margin: 14px 0 7px;
-  color: #102b4e;
+  color: #172b4d;
   font-size: 17px;
 }
 
@@ -556,10 +575,6 @@
   font-size: 13px;
   line-height: 1.6;
 }
-
-/* =========================================
-   LOADING STATE
-========================================= */
 
 .admin-students-loading {
   display: flex;
@@ -584,9 +599,9 @@
   }
 }
 
-/* =========================================
-   ALERT MESSAGES
-========================================= */
+/* =========================================================
+   10. ALERT MESSAGES
+   ========================================================= */
 
 .admin-students-alert {
   display: flex;
@@ -639,9 +654,9 @@
   color: #15803d;
 }
 
-/* =========================================
-   PAGINATION
-========================================= */
+/* =========================================================
+   11. PAGINATION
+   ========================================================= */
 
 .admin-students-pagination {
   display: flex;
@@ -672,21 +687,12 @@
 }
 
 .admin-students-pagination button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid #e2e8f0;
-  border-radius: 7px;
   background: #fff;
   color: #334155;
-  font-family: inherit;
   font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .admin-students-pagination button:hover:not(:disabled) {
@@ -700,9 +706,9 @@
   cursor: not-allowed;
 }
 
-/* =========================================
-   STUDENT PROFILE MODAL
-========================================= */
+/* =========================================================
+   12. MODAL BASE
+   ========================================================= */
 
 .admin-student-modal-overlay {
   position: fixed;
@@ -722,9 +728,9 @@
   flex-direction: column;
   width: min(100%, 850px);
   max-height: min(90vh, 900px);
-  background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 15px;
+  background: #fff;
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22);
   overflow: hidden;
   animation: adminStudentModalIn 0.2s ease;
@@ -742,8 +748,6 @@
   }
 }
 
-/* Modal Header */
-
 .admin-student-modal-header {
   display: flex;
   align-items: flex-start;
@@ -756,7 +760,7 @@
 
 .admin-student-modal-header h2 {
   margin: 0 0 6px;
-  color: #102b4e;
+  color: #172b4d;
   font-size: 21px;
   font-weight: 700;
 }
@@ -778,15 +782,12 @@
   background: #f8fafc;
   color: #64748b;
   cursor: pointer;
-  transition: background 0.2s ease;
 }
 
 .admin-student-modal-header > button:hover {
   background: #eff6ff;
   color: #2563eb;
 }
-
-/* Modal Body */
 
 .admin-student-modal-body {
   flex: 1;
@@ -795,6 +796,21 @@
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 #f8fafc;
 }
+
+.admin-student-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 16px 25px;
+  border-top: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+/* =========================================================
+   13. STUDENT PROFILE DETAILS
+   ========================================================= */
 
 .admin-student-detail-section {
   padding-bottom: 22px;
@@ -810,9 +826,22 @@
 
 .admin-student-detail-section h3 {
   margin: 0 0 16px;
-  color: #102b4e;
+  color: #172b4d;
   font-size: 15px;
   font-weight: 700;
+}
+
+.admin-student-detail-section > p {
+  margin: -6px 0 15px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-student-detail-section > small {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 400;
 }
 
 .admin-student-detail-grid {
@@ -848,47 +877,26 @@
 
 .admin-student-detail-grid .admin-student-status {
   align-self: flex-start;
-  white-space: nowrap;
 }
 
 .admin-student-no-data {
-  margin: 0;
   padding: 13px;
+  margin: 0;
   border: 1px dashed #cbd5e1;
   border-radius: 8px;
+  background: #f8fafc;
   color: #64748b;
   font-size: 12px;
   line-height: 1.6;
-  background: #f8fafc;
 }
 
-/* Modal Footer */
-
-.admin-student-modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 9px;
-  padding: 16px 25px;
-  border-top: 1px solid #e2e8f0;
-  background: #fff;
-}
+/* Profile modal buttons */
 
 .admin-student-modal-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
   min-height: 38px;
   padding: 0 13px;
   border: 1px solid transparent;
-  border-radius: 8px;
-  font-family: inherit;
   font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
 }
 
 .admin-student-modal-button.approve {
@@ -926,42 +934,506 @@
   cursor: not-allowed;
 }
 
-/* =========================================
-   EXISTING PRIMARY BUTTON
-========================================= */
+/* =========================================================
+   14. STUDENTS + INTERNSHIPS TABS
+   ========================================================= */
 
-.admin-module-primary-button {
+.admin-students-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-students-tabs button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 17px;
+  gap: 9px;
+  padding: 14px 18px;
   border: none;
-  border-radius: 9px;
-  background: #2563eb;
-  color: #fff;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #64748b;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.admin-module-primary-button:hover {
+.admin-students-tabs button:hover {
+  color: #2563eb;
+}
+
+.admin-students-tabs button.active {
+  border-bottom-color: #2563eb;
+  color: #2563eb;
+}
+
+.admin-students-tabs button span {
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+}
+
+/* =========================================================
+   15. INTERNSHIP MODAL
+   ========================================================= */
+
+.admin-internship-modal {
+  width: min(100%, 980px);
+  max-height: 92vh;
+  border-radius: 16px;
+}
+
+.admin-internship-modal .admin-student-modal-header {
+  flex-shrink: 0;
+  padding: 22px 26px;
+  background: #fff;
+}
+
+.admin-internship-modal .admin-student-modal-header h2 {
+  font-size: 21px;
+  letter-spacing: -0.3px;
+}
+
+.admin-internship-modal .admin-student-modal-header p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-internship-modal .admin-student-modal-body {
+  padding: 25px 26px;
+  background: #f8fafc;
+}
+
+/* =========================================================
+   16. INTERNSHIP FORM SECTIONS
+   ========================================================= */
+
+.admin-internship-section {
+  padding: 21px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-internship-section:last-child {
+  margin-bottom: 0;
+}
+
+.admin-internship-section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 17px;
+  margin-bottom: 19px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.admin-internship-section-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-internship-section-header h3 {
+  margin: 0 0 5px;
+  color: #172b4d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-internship-section-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   17. INTERNSHIP INPUT GRID
+   ========================================================= */
+
+.admin-internship-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+  margin-bottom: 19px;
+}
+
+.admin-internship-form-grid:last-child {
+  margin-bottom: 0;
+}
+
+.admin-internship-form-grid label,
+.admin-internship-full-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-internship-full-field {
+  margin-bottom: 19px;
+}
+
+.admin-internship-full-field:last-child {
+  margin-bottom: 0;
+}
+
+.admin-internship-modal label input,
+.admin-internship-modal label select,
+.admin-internship-modal label textarea,
+.admin-internship-modal .admin-internship-full-field input,
+.admin-internship-modal .admin-internship-full-field select,
+.admin-internship-modal .admin-internship-full-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 11px 13px;
+  border: 1px solid #dce4ef;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #172b4d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-internship-modal input::placeholder,
+.admin-internship-modal textarea::placeholder {
+  color: #a0aec0;
+  font-weight: 400;
+}
+
+.admin-internship-modal input:focus,
+.admin-internship-modal select:focus,
+.admin-internship-modal textarea:focus {
+  border-color: #60a5fa;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);
+}
+
+.admin-internship-modal textarea {
+  min-height: 115px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.admin-internship-modal .admin-internship-full-field small {
+  color: #8795a8;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/* Full-width field helper */
+
+.admin-internship-full-field.full-width {
+  grid-column: 1 / -1;
+}
+
+/* =========================================================
+   18. INTERNSHIP DOMAIN SELECTION
+   ========================================================= */
+
+.admin-internship-domain-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 13px 0 20px;
+}
+
+.admin-internship-domain-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-internship-domain-option:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.admin-internship-domain-option input {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  min-height: auto;
+  padding: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.admin-internship-domain-option:has(input:checked) {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* =========================================================
+   19. INTERNSHIP PUBLICATION SETTINGS
+   ========================================================= */
+
+.admin-internship-publication {
+  padding: 20px;
+  border: 1px solid #dbeafe;
+  border-radius: 11px;
+  background: #f8fbff;
+}
+
+.admin-internship-publication h3 {
+  margin: 0 0 7px;
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-internship-publication p {
+  margin: 0 0 15px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-internship-publication-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-internship-publication-option {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.admin-internship-publication-option strong {
+  color: #172b4d;
+  font-size: 12px;
+}
+
+.admin-internship-publication-option span {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   20. INTERNSHIP RULES
+   ========================================================= */
+
+.admin-internship-rules {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid #dbeafe;
+  border-radius: 11px;
+  background: #eff6ff;
+}
+
+.admin-internship-rules h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #1d4ed8;
+  font-size: 14px;
+}
+
+.admin-internship-rules ul {
+  padding-left: 20px;
+  margin: 12px 0 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+/* =========================================================
+   21. INTERNSHIP STATUS LABELS
+   ========================================================= */
+
+.admin-internship-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.admin-internship-status.draft {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.admin-internship-status.published {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.admin-internship-status.closed {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* =========================================================
+   22. INTERNSHIP FORM FOOTER
+   ========================================================= */
+
+.admin-internship-modal .admin-student-modal-footer {
+  flex-shrink: 0;
+  gap: 10px;
+  padding: 16px 26px;
+  background: #fff;
+}
+
+.admin-internship-modal .admin-student-modal-button {
+  min-height: 43px;
+  padding: 0 18px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.admin-internship-modal .admin-student-modal-button.draft {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+}
+
+.admin-internship-modal .admin-student-modal-button.draft:hover {
+  border-color: #94a3b8;
+  background: #f1f5f9;
+}
+
+.admin-internship-modal .admin-student-modal-button.publish {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.admin-internship-modal .admin-student-modal-button.publish:hover {
+  border-color: #1d4ed8;
   background: #1d4ed8;
-  transform: translateY(-1px);
 }
 
-.admin-module-primary-button:disabled {
-  opacity: 0.55;
+.admin-internship-modal .admin-student-modal-button.close {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+}
+
+.admin-internship-modal .admin-student-modal-button.close:hover {
+  background: #f8fafc;
+}
+
+.admin-internship-modal .admin-student-modal-button:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
-  transform: none;
 }
 
-/* =========================================
-   RESPONSIVE — TABLET
-========================================= */
+/* =========================================================
+   23. MATCHED INTERNSHIPS IN STUDENT PROFILE
+   ========================================================= */
+
+.admin-student-matched-internships {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-student-matched-internships > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 9px;
+  background: #f8fbff;
+}
+
+.admin-student-matched-internships strong {
+  color: #172b4d;
+  font-size: 13px;
+}
+
+.admin-student-matched-internships span {
+  color: #475569;
+  font-size: 12px;
+}
+
+.admin-student-matched-internships small {
+  color: #2563eb;
+  font-size: 11px;
+}
+
+/* =========================================================
+   24. ACCESSIBILITY AND VALIDATION
+   ========================================================= */
+
+.admin-internship-modal input:disabled,
+.admin-internship-modal select:disabled,
+.admin-internship-modal textarea:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.admin-internship-modal input:invalid:not(:placeholder-shown),
+.admin-internship-modal textarea:invalid:not(:placeholder-shown) {
+  border-color: #fca5a5;
+}
+
+.admin-internship-modal button:focus-visible,
+.admin-students-tabs button:focus-visible,
+.admin-student-action:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   25. TABLET RESPONSIVE
+   ========================================================= */
 
 @media (max-width: 1024px) {
   .admin-module-stats {
@@ -973,9 +1445,9 @@
   }
 }
 
-/* =========================================
-   RESPONSIVE — MOBILE
-========================================= */
+/* =========================================================
+   26. MOBILE RESPONSIVE
+   ========================================================= */
 
 @media (max-width: 768px) {
   .admin-module-page {
@@ -1017,6 +1489,15 @@
     width: 100%;
   }
 
+  .admin-students-tabs {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .admin-students-tabs button {
+    padding: 12px;
+  }
+
   .admin-student-modal-overlay {
     align-items: flex-start;
     padding: 12px;
@@ -1034,11 +1515,44 @@
   .admin-student-modal-footer {
     padding: 14px 18px;
   }
+
+  .admin-internship-modal {
+    max-height: 94vh;
+  }
+
+  .admin-internship-modal .admin-student-modal-body {
+    padding: 18px;
+  }
+
+  .admin-internship-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .admin-internship-domain-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-internship-publication-options {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-student-matched-internships {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-internship-modal .admin-student-modal-footer {
+    padding: 14px 18px;
+  }
+
+  .admin-internship-modal .admin-student-modal-button {
+    flex: 1 1 auto;
+  }
 }
 
-/* =========================================
-   RESPONSIVE — SMALL MOBILE
-========================================= */
+/* =========================================================
+   27. SMALL MOBILE RESPONSIVE
+   ========================================================= */
 
 @media (max-width: 480px) {
   .admin-module-page {
@@ -1115,61 +1629,291 @@
   .admin-student-modal-button {
     flex: 1;
   }
+
+  .admin-internship-modal .admin-student-modal-header {
+    padding: 17px;
+  }
+
+  .admin-internship-modal .admin-student-modal-body {
+    padding: 13px;
+  }
+
+  .admin-internship-section {
+    padding: 15px;
+  }
+
+  .admin-internship-domain-options {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-internship-modal .admin-student-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 13px;
+  }
+
+  .admin-internship-modal .admin-student-modal-button {
+    width: 100%;
+    flex: none;
+  }
 }
 
 
-/* =========================================
-   STUDENTS + INTERNSHIPS TABS
-========================================= */
+/* ==========================================
+   INTERNSHIP FORM SUBMISSION FOOTER
+========================================== */
 
-.admin-students-tabs {
+.internship-form-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
-  gap: 10px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid #e2e8f0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #ffffff;
+  border-top: 1px solid #e5eaf2;
+  box-shadow: 0 -5px 18px rgba(15, 23, 42, 0.04);
 }
 
-.admin-students-tabs button {
+.admin-student-modal-button.draft {
+  background: #ffffff;
+  color: #2563eb;
+  border: 1px solid #2563eb;
+}
+
+.admin-student-modal-button.draft:hover {
+  background: #eff6ff;
+}
+
+.admin-student-modal-button.publish {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+}
+
+.admin-student-modal-button.publish:hover {
+  background: #1d4ed8;
+}
+
+.admin-student-modal-button.draft:disabled,
+.admin-student-modal-button.publish:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.internship-form-footer button {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 14px 18px;
-  border: none;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  color: #64748b;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+  justify-content: center;
+  gap: 8px;
 }
 
-.admin-students-tabs button.active {
-  border-bottom-color: #2563eb;
-  color: #2563eb;
+@media (max-width: 600px) {
+  .internship-form-footer {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .internship-form-footer button {
+    flex: 1;
+  }
 }
 
-.admin-students-tabs button span {
-  padding: 3px 8px;
-  border-radius: 20px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 11px;
+
+
+/* =========================================================
+   NEED ONE SERVICE — INTERNSHIP MODAL
+   Scrollable Form | Fixed Header & Footer
+   Brand Blue: #2563eb
+   ========================================================= */
+
+/* ==========================================
+   1. MODAL OVERLAY
+========================================== */
+
+.admin-student-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(15, 23, 42, 0.58);
+
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-/* =========================================
-   INTERNSHIP FORM
-========================================= */
+/* ==========================================
+   2. INTERNSHIP MODAL CONTAINER
+========================================== */
 
 .admin-internship-modal {
-  width: min(100%, 950px);
+  width: min(100%, 1220px);
+  max-width: 1220px;
+
+  height: min(92vh, 900px);
+  max-height: 92vh;
+
+  display: flex;
+  flex-direction: column;
+
+  min-height: 0;
+  overflow: hidden;
+
+  background: #ffffff;
+  border-radius: 18px;
+
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+
+  box-sizing: border-box;
 }
+
+/* ==========================================
+   3. FIXED MODAL HEADER
+========================================== */
+
+.admin-internship-modal > .admin-student-modal-header {
+  flex: 0 0 auto;
+
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 22px 30px;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e5eaf2;
+}
+
+.admin-internship-modal > .admin-student-modal-header h2 {
+  margin: 5px 0;
+  color: #172033;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.admin-internship-modal > .admin-student-modal-header span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ==========================================
+   4. FORM FLEX LAYOUT
+========================================== */
+
+.admin-internship-modal > form {
+  display: flex;
+  flex: 1 1 auto;
+
+  flex-direction: column;
+
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ==========================================
+   5. SCROLLABLE FORM BODY
+========================================== */
+
+.admin-internship-modal .admin-student-modal-body {
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 26px 32px 35px;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+
+  box-sizing: border-box;
+}
+
+/* Chrome / Edge / Safari scrollbar */
+
+.admin-internship-modal .admin-student-modal-body::-webkit-scrollbar {
+  width: 9px;
+}
+
+.admin-internship-modal .admin-student-modal-body::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.admin-internship-modal .admin-student-modal-body::-webkit-scrollbar-thumb {
+  background: #aab7c8;
+  border: 2px solid #f1f5f9;
+  border-radius: 10px;
+}
+
+.admin-internship-modal .admin-student-modal-body::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* ==========================================
+   6. FORM SECTION SPACING
+========================================== */
+
+.admin-internship-modal .admin-student-detail-section {
+  margin-bottom: 22px;
+  padding: 22px;
+
+  background: #ffffff;
+
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+}
+
+.admin-internship-modal .admin-student-detail-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  margin: 0 0 18px;
+
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.admin-internship-modal .admin-student-detail-section h3 svg {
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.admin-internship-modal .admin-student-detail-section > p {
+  margin: 0 0 15px;
+
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   7. INTERNSHIP FORM GRID
+========================================== */
 
 .admin-internship-form-grid {
   display: grid;
+
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 17px;
-  margin-bottom: 16px;
+
+  gap: 18px;
+  width: 100%;
 }
 
 .admin-internship-form-grid label,
@@ -1177,188 +1921,489 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+
   min-width: 0;
+
   color: #334155;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
-.admin-internship-form-grid input,
-.admin-internship-form-grid select,
-.admin-internship-full-field input,
-.admin-internship-full-field select,
-.admin-internship-full-field textarea {
+.admin-internship-modal input:not([type="checkbox"]),
+.admin-internship-modal select,
+.admin-internship-modal textarea {
   width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
-  border: 1px solid #dbe3ee;
-  border-radius: 8px;
-  outline: none;
-  background: #f8fafc;
-  color: #172b4d;
+  min-width: 0;
+
+  padding: 12px 14px;
+
+  color: #1e293b;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
+
+  background: #ffffff;
+
+  border: 1px solid #dbe3ed;
+  border-radius: 8px;
+
+  outline: none;
+  box-sizing: border-box;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-internship-modal input:not([type="checkbox"]):focus,
+.admin-internship-modal select:focus,
+.admin-internship-modal textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.admin-internship-modal textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.6;
 }
 
 .admin-internship-full-field {
-  margin-bottom: 16px;
+  margin-top: 18px;
 }
 
-.admin-internship-full-field textarea {
-  resize: vertical;
-  min-height: 100px;
-  line-height: 1.6;
-}
-
-.admin-internship-form-grid input:focus,
-.admin-internship-form-grid select:focus,
-.admin-internship-full-field input:focus,
-.admin-internship-full-field select:focus,
-.admin-internship-full-field textarea:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-}
-
-.admin-internship-full-field small,
-.admin-student-detail-section > small {
-  color: #94a3b8;
-  font-size: 11px;
+.admin-internship-modal .admin-internship-full-field small,
+.admin-internship-modal .admin-student-detail-section > small {
+  color: #64748b;
+  font-size: 12px;
   font-weight: 400;
 }
 
-.admin-student-detail-section > p {
-  margin: -6px 0 15px;
-  color: #64748b;
-  font-size: 12px;
-  line-height: 1.6;
-}
+/* ==========================================
+   8. TARGET STUDENT DOMAINS
+========================================== */
 
-/* =========================================
-   DOMAIN SELECTION
-========================================= */
-
-.admin-internship-domain-options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin: 14px 0;
-}
+/* All Domains option and individual domain cards */
 
 .admin-internship-domain-option {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 40px;
-  padding: 9px 11px;
+  display: flex !important;
+
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  gap: 12px !important;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+
+  margin: 0;
+  padding: 13px 16px;
+
+  background: #ffffff;
+
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #fff;
-  color: #475569;
-  font-size: 12px;
+  border-radius: 9px;
+
+  box-sizing: border-box;
+
   cursor: pointer;
-  transition: 0.2s ease;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.admin-internship-domain-option:hover {
-  border-color: #93c5fd;
-  background: #f8fbff;
-}
+/* Checkbox dimensions */
 
-.admin-internship-domain-option input {
-  width: 15px;
-  height: 15px;
+.admin-internship-domain-option input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+
+  display: inline-block !important;
+
+  flex: 0 0 18px !important;
+
+  width: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+
+  height: 18px !important;
+  min-height: 18px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
   accent-color: #2563eb;
+
+  cursor: pointer;
 }
 
-.admin-internship-domain-option:has(input:checked) {
-  border-color: #93c5fd;
-  background: #eff6ff;
-  color: #1d4ed8;
-}
+/* Domain text */
 
-/* =========================================
-   INTERNSHIP RULES
-========================================= */
-
-.admin-internship-rules {
-  margin-top: 24px;
-  padding: 18px;
-  border: 1px solid #dbeafe;
-  border-radius: 10px;
-  background: #f8fbff;
-}
-
-.admin-internship-rules h3 {
+.admin-internship-domain-option span {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #1d4ed8;
-}
 
-.admin-internship-rules ul {
-  padding-left: 20px;
-  margin: 12px 0 0;
-  color: #475569;
-  font-size: 12px;
-  line-height: 1.9;
-}
+  flex: 1 1 auto;
 
-/* =========================================
-   MATCHING INTERNSHIPS IN PROFILE
-========================================= */
+  width: auto;
+  min-width: 0;
 
-.admin-student-matched-internships {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
+  color: #334155;
 
-.admin-student-matched-internships > div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid #dbeafe;
-  border-radius: 9px;
-  background: #f8fbff;
-}
-
-.admin-student-matched-internships strong {
-  color: #102b4e;
   font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.admin-student-matched-internships span {
+/* Selected domain */
+
+.admin-internship-domain-option:has(input:checked) {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.admin-internship-domain-option:has(input:checked) span {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+/* Hover */
+
+.admin-internship-domain-option:hover {
+  background: #f8fbff;
+  border-color: #60a5fa;
+}
+
+/* All Domains spacing */
+
+.admin-internship-modal
+.admin-student-detail-section
+> .admin-internship-domain-option {
+  margin-top: 12px;
+  margin-bottom: 14px;
+}
+
+/* Domain grid */
+
+.admin-internship-domain-options {
+  display: grid !important;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+
+  gap: 11px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 14px;
+}
+
+/* ==========================================
+   9. FIXED SUBMISSION FOOTER
+========================================== */
+
+.admin-internship-modal .internship-form-footer {
+  flex: 0 0 auto;
+
+  position: relative;
+  z-index: 3;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  padding: 17px 30px;
+
+  background: #ffffff;
+
+  border-top: 1px solid #e5eaf2;
+
+  box-shadow: 0 -5px 18px rgba(15, 23, 42, 0.04);
+}
+
+/* Common button layout */
+
+.internship-form-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 43px;
+  padding: 11px 19px;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Cancel */
+
+.admin-student-modal-button.close {
+  background: #ffffff;
   color: #475569;
-  font-size: 12px;
+  border: 1px solid #cbd5e1;
 }
 
-.admin-student-matched-internships small {
+.admin-student-modal-button.close:hover {
+  background: #f8fafc;
+}
+
+/* Save Draft */
+
+.admin-student-modal-button.draft {
+  background: #ffffff;
   color: #2563eb;
-  font-size: 11px;
+  border: 1px solid #2563eb;
 }
 
-/* =========================================
-   RESPONSIVE
-========================================= */
+.admin-student-modal-button.draft:hover {
+  background: #eff6ff;
+}
+
+/* Publish */
+
+.admin-student-modal-button.publish {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+}
+
+.admin-student-modal-button.publish:hover {
+  background: #1d4ed8;
+}
+
+/* Disabled buttons */
+
+.admin-student-modal-button.draft:disabled,
+.admin-student-modal-button.publish:disabled,
+.admin-student-modal-button.close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================
+   10. TABLET RESPONSIVENESS
+========================================== */
+
+@media (max-width: 900px) {
+  .admin-internship-domain-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .admin-internship-modal .admin-student-modal-body {
+    padding: 22px;
+  }
+
+  .admin-internship-modal .internship-form-footer {
+    padding: 16px 22px;
+  }
+}
+
+/* ==========================================
+   11. MOBILE RESPONSIVENESS
+========================================== */
 
 @media (max-width: 768px) {
-  .admin-students-tabs {
-    overflow-x: auto;
-  }
-
-  .admin-students-tabs button {
-    white-space: nowrap;
-    padding: 12px;
-  }
-
-  .admin-internship-form-grid,
-  .admin-internship-domain-options,
-  .admin-student-matched-internships {
-    grid-template-columns: 1fr;
+  .admin-student-modal-overlay {
+    padding: 10px;
   }
 
   .admin-internship-modal {
+    width: 100%;
+
+    height: 94vh;
     max-height: 94vh;
+
+    border-radius: 14px;
+  }
+
+  .admin-internship-modal > .admin-student-modal-header {
+    padding: 17px 19px;
+  }
+
+  .admin-internship-modal > .admin-student-modal-header h2 {
+    font-size: 19px;
+  }
+
+  .admin-internship-modal .admin-student-modal-body {
+    padding: 17px;
+  }
+
+  .admin-internship-modal .admin-student-detail-section {
+    padding: 17px;
+    margin-bottom: 16px;
+  }
+
+  .admin-internship-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .admin-internship-modal .internship-form-footer {
+    padding: 13px 15px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .internship-form-footer button {
+    flex: 1 1 auto;
+    padding: 11px 12px;
   }
 }
+
+/* ==========================================
+   12. SMALL MOBILE
+========================================== */
+
+@media (max-width: 550px) {
+  .admin-internship-domain-options {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-internship-modal .internship-form-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-internship-modal .internship-form-footer button {
+    width: 100%;
+  }
+
+  .admin-internship-modal .internship-form-footer button.publish {
+    grid-column: 1 / -1;
+  }
+}
+
+
+/* =====================================================
+   INTERNSHIP — STUDENT VISIBILITY INFORMATION
+   Fix overlapping heading, description and bullet list
+===================================================== */
+
+.admin-internship-rules {
+  display: block !important;
+  position: relative;
+  width: 100%;
+  margin-top: 26px !important;
+  padding: 24px 26px !important;
+
+  background: #eff6ff !important;
+  border: 1px solid #dbeafe !important;
+  border-radius: 16px !important;
+
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+/* Heading */
+.admin-internship-rules h3 {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+
+  position: static !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+
+  color: #1d4ed8;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.admin-internship-rules h3 svg {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+}
+
+/* Description */
+.admin-internship-rules p {
+  display: block;
+  position: static !important;
+
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+
+  color: #52647b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Bullet list */
+.admin-internship-rules ul {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 0 0 22px !important;
+
+  list-style: disc;
+}
+
+.admin-internship-rules li {
+  display: list-item;
+  position: static !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: #43546b;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.admin-internship-rules li strong {
+  color: #263e61;
+  font-weight: 650;
+}
+
+/* Mobile spacing */
+@media (max-width: 640px) {
+  .admin-internship-rules {
+    margin-top: 20px !important;
+    padding: 18px !important;
+  }
+
+  .admin-internship-rules h3 {
+    font-size: 16px;
+  }
+
+  .admin-internship-rules p,
+  .admin-internship-rules li {
+    font-size: 13px;
+  }
+
+  .admin-internship-rules ul {
+    gap: 9px;
+    padding-left: 19px !important;
+  }
+}
+
+
+/* =========================================================
+   END — INTERNSHIP MODAL STYLES
+   ========================================================= */

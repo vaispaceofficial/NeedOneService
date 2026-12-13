@@ -2378,3 +2378,596 @@
     .sh-internship-actions { justify-content: stretch; }
     .sh-internship-apply-btn { width: 100%; }
 }
+
+
+/* Align Skills & Interests with Learning Preferences */
+
+.sh-tag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    align-items: start;
+    width: 100%;
+}
+
+.sh-tag-grid .sh-tag-section {
+    min-width: 0;
+    margin: 0;
+}
+
+.sh-tag-grid .sh-tag-section + .sh-tag-section {
+    margin-top: 0;
+}
+
+@media (max-width: 560px) {
+    .sh-tag-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+}
+
+
+
+/* Skills & Learning Preferences side-by-side layout */
+
+.sh-bottom-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+
+.sh-bottom-grid > .sh-section-card {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 768px) {
+    .sh-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ======================================================
+   INTERNSHIP OPPORTUNITIES — COMPACT CARD DESIGN
+====================================================== */
+
+.sh-internship-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+.sh-internship-card-compact {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #ffffff 0%, #f9fbff 100%);
+    box-shadow: 0 5px 18px rgba(30, 64, 120, 0.045);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.sh-internship-card-compact:hover {
+    transform: translateY(-4px);
+    border-color: #bfdbfe;
+    box-shadow: 0 14px 30px rgba(37, 99, 235, 0.10);
+}
+
+.sh-internship-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.sh-internship-card-heading {
+    min-width: 0;
+}
+
+.sh-internship-domain {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 11px;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.035em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.sh-internship-card-compact h3 {
+    margin: 13px 0 6px;
+    color: #172b4d;
+    font-size: 19px;
+    font-weight: 750;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.sh-internship-company {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 550;
+}
+
+.sh-internship-application-state {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 30px;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.sh-internship-application-state.is-applied {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.sh-internship-quick-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 14px;
+    margin-top: 20px;
+    padding: 14px 0;
+    border-top: 1px solid #edf1f7;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.sh-internship-quick-info span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #52647c;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.sh-internship-quick-info svg {
+    flex-shrink: 0;
+    color: #3b82f6;
+}
+
+.sh-internship-deadline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 13px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.sh-internship-deadline svg {
+    color: #f59e0b;
+}
+
+.sh-internship-deadline strong {
+    color: #334155;
+    font-weight: 700;
+}
+
+.sh-internship-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 19px;
+}
+
+.sh-internship-card-hint {
+    max-width: 150px;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.sh-internship-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.sh-internship-view-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.22);
+}
+
+.sh-internship-view-btn svg {
+    transition: transform 0.2s ease;
+}
+
+.sh-internship-view-btn:hover svg {
+    transform: translateX(3px);
+}
+
+/* ======================================================
+   INTERNSHIP DETAILS POPUP
+====================================================== */
+
+.sh-internship-modal-backdrop {
+    z-index: 1005;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.sh-internship-details-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: min(88vh, 900px);
+    overflow: hidden;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0 28px 90px rgba(15, 23, 42, 0.28);
+    animation: sh-internship-modal-in 0.25s ease both;
+}
+
+@keyframes sh-internship-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.sh-internship-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 25px 28px;
+    border-bottom: 1px solid #edf1f7;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(191, 219, 254, 0.48), transparent 32%),
+        linear-gradient(135deg, #f8fbff, #ffffff);
+}
+
+.sh-internship-modal-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    min-width: 0;
+}
+
+.sh-internship-modal-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #eaf2ff;
+    color: #2563eb;
+}
+
+.sh-internship-modal-heading > div {
+    min-width: 0;
+}
+
+.sh-internship-modal-heading h2 {
+    margin: 5px 0 5px;
+    color: #172b4d;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.sh-internship-modal-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 550;
+}
+
+.sh-internship-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 25px 28px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.sh-internship-modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sh-internship-modal-body::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background: #cbd5e1;
+}
+
+.sh-internship-modal-tags {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.sh-internship-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 26px;
+}
+
+.sh-internship-overview-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #eaf0f8;
+    border-radius: 13px;
+    background: #f8faff;
+}
+
+.sh-internship-overview-item > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #3b82f6;
+}
+
+.sh-internship-overview-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.sh-internship-overview-item span {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.sh-internship-overview-item strong {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.sh-internship-modal-section {
+    margin-top: 23px;
+}
+
+.sh-internship-modal-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 11px;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.sh-internship-modal-section h3 svg {
+    flex-shrink: 0;
+    color: #3b82f6;
+}
+
+.sh-internship-modal-section > p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.sh-internship-responsibility-list {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding-left: 20px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.sh-internship-responsibility-list li {
+    padding-left: 3px;
+}
+
+.sh-internship-no-extra-details {
+    padding: 15px;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.sh-internship-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 28px;
+    border-top: 1px solid #edf1f7;
+    background: #ffffff;
+}
+
+.sh-internship-modal-footer .sh-internship-apply-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 43px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.sh-internship-modal-footer .sh-internship-apply-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #1d4ed8;
+}
+
+.sh-internship-modal-footer .sh-internship-apply-btn:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.sh-internship-modal-footer .sh-cancel-btn {
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ======================================================
+   RESPONSIVE DESIGN
+====================================================== */
+
+@media (max-width: 900px) {
+    .sh-internship-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sh-internship-card-compact {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .sh-internship-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .sh-internship-details-modal {
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 22px 22px 0 0;
+    }
+
+    .sh-internship-modal-header {
+        padding: 20px;
+    }
+
+    .sh-internship-modal-body {
+        padding: 20px;
+    }
+
+    .sh-internship-modal-footer {
+        padding: 15px 20px;
+    }
+
+    .sh-internship-modal-heading h2 {
+        font-size: 19px;
+    }
+
+    .sh-internship-overview-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .sh-internship-card-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sh-internship-card-hint {
+        max-width: none;
+    }
+
+    .sh-internship-view-btn {
+        width: 100%;
+    }
+
+    .sh-internship-modal-footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sh-internship-modal-footer > * {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sh-internship-details-modal {
+        animation: none;
+    }
+
+    .sh-internship-card-compact,
+    .sh-internship-view-btn {
+        transition: none;
+    }
+}

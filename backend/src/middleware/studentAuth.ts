@@ -1,65 +1,102 @@
 
 import type { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 
 export const STUDENT_COOKIE_NAME = "nos_student_token";
 
-const STUDENT_JWT_ISSUER = "needoneservice-api";
-const STUDENT_JWT_AUDIENCE = "needoneservice-student";
+export interface StudentSession {
+    id: string;
+    role: "student";
+}
 
-export const getStudentJwtSecret = (): string => {
+declare global {
+    namespace Express {
+        interface Request {
+            student?: StudentSession;
+        }
+    }
+}
+
+interface StudentTokenPayload extends JwtPayload {
+    sub: string;
+    role: "student";
+}
+
+export function getStudentJwtSecret(): string {
     const secret = process.env.STUDENT_JWT_SECRET;
 
     if (!secret || secret.length < 64) {
         throw new Error(
-            "STUDENT_JWT_SECRET must be configured with at least 64 characters."
+            "STUDENT_JWT_SECRET is missing or too short. Configure a secure secret in .env."
         );
     }
 
     return secret;
-};
+}
 
-export const studentCookieOptions = () => ({
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    maxAge: 8 * 60 * 60 * 1000,
-});
+export function createStudentToken(studentId: number | string): string {
+    return jwt.sign(
+        {
+            role: "student",
+        },
+        getStudentJwtSecret(),
+        {
+            algorithm: "HS256",
+            subject: String(studentId),
+            issuer: "needoneservice-api",
+            audience: "needoneservice-student",
+            expiresIn: "7d",
+        }
+    );
+}
 
-export const clearStudentCookieOptions = () => ({
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-});
+export function setStudentCookie(res: Response, token: string): void {
+    res.cookie(STUDENT_COOKIE_NAME, token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+}
 
-export const studentAuth = (
-    _req: Request,
+export function clearStudentCookie(res: Response): void {
+    res.clearCookie(STUDENT_COOKIE_NAME, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+    });
+}
+
+export function studentAuth(
+    req: Request,
     res: Response,
     next: NextFunction
-) => {
+): void {
     try {
-        const token = _req.cookies?.[STUDENT_COOKIE_NAME];
+        const token = req.cookies?.[STUDENT_COOKIE_NAME];
 
-        if (!token) {
+        if (!token || typeof token !== "string") {
             res.status(401).json({
                 success: false,
-                message: "Student login is required.",
+                message: "Student authentication required.",
             });
             return;
         }
 
         const decoded = jwt.verify(token, getStudentJwtSecret(), {
             algorithms: ["HS256"],
-            issuer: STUDENT_JWT_ISSUER,
-            audience: STUDENT_JWT_AUDIENCE,
+            issuer: "needoneservice-api",
+            audience: "needoneservice-student",
         });
 
         if (
             typeof decoded === "string" ||
             !decoded.sub ||
-            decoded.role !== "student"
+            decoded.role !== "student" ||
+            !/^\d+$/.test(decoded.sub) ||
+            Number(decoded.sub) <= 0
         ) {
             res.status(401).json({
                 success: false,
@@ -68,13 +105,31 @@ export const studentAuth = (
             return;
         }
 
-        res.locals.studentId = decoded.sub;
+        const payload = decoded as StudentTokenPayload;
+
+        req.student = {
+            id: payload.sub,
+            role: "student",
+        };
 
         next();
-    } catch {
-        res.status(401).json({
+    } catch (error) {
+        if (
+            error instanceof jwt.JsonWebTokenError ||
+            error instanceof jwt.TokenExpiredError
+        ) {
+            res.status(401).json({
+                success: false,
+                message: "Your student session is invalid or has expired. Please sign in again.",
+            });
+            return;
+        }
+
+        console.error("Student authentication error:", error);
+
+        res.status(500).json({
             success: false,
-            message: "Your student session is invalid or has expired. Please log in again.",
+            message: "Could not verify student authentication.",
         });
     }
-};
+}

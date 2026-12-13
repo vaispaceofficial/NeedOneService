@@ -14,6 +14,7 @@ import registrationConsentRoutes from "./routes/registrationConsent.routes.js";
 import studentsRoutes from "./routes/students.routes.js";
 import adminAuthRoutes from "./routes/adminAuth.routes.js";
 import adminStudentsRoutes from "./routes/adminStudents.routes.js";
+import adminInternshipsRoutes from "./routes/adminInternships.routes.js";
 
 // Authentication middleware
 import { adminAuth } from "./middleware/adminAuth.js";
@@ -39,7 +40,6 @@ app.use(cookieParser());
 // ADMIN AUTHENTICATION
 // ================================================
 
-// Public login, logout and session verification.
 app.use("/api/admin/auth", adminAuthRoutes);
 
 // ================================================
@@ -60,6 +60,13 @@ app.use(
     adminStudentsRoutes
 );
 
+// Internship management
+app.use(
+    "/api/admin/internships",
+    adminAuth,
+    adminInternshipsRoutes
+);
+
 // ================================================
 // EXISTING PUBLIC ROUTES
 // ================================================
@@ -70,7 +77,7 @@ app.use("/api/legal-documents", legalDocumentsRoutes);
 // Registration consent
 app.use("/api/registration-consents", registrationConsentRoutes);
 
-// Public student registration
+// Public student registration and internship access
 app.use("/api/students", studentsRoutes);
 
 // ================================================

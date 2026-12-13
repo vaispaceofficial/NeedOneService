@@ -269,6 +269,7 @@ const getStudentEducation = (student: Student) => {
 };
 
 // Creates searchable student domain terms from registration data.
+
 const getStudentDomains = (student: Student): string[] => {
   const education = getStudentEducation(student);
 
@@ -276,11 +277,14 @@ const getStudentDomains = (student: Student): string[] => {
     education.educationLevel,
     education.course,
     education.specialization,
+    education.skills,
     ...education.interestedAreas,
   ]
+    .flatMap((item) => item.split(","))
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
 };
+
 
 // Normalize words to allow reasonable domain matching.
 const normalize = (value: string) =>
@@ -290,19 +294,18 @@ const normalize = (value: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
+
 const domainMatches = (
   student: Student,
   internship: Internship
 ): boolean => {
-  // No selected target domains means all domains.
+  // No selected target domains means all student domains.
   if (!internship.target_domains?.length) return true;
 
   const studentTerms = getStudentDomains(student).map(normalize);
 
-  const targets = [
-    internship.domain,
-    ...internship.target_domains,
-  ].map(normalize);
+  // Only explicitly selected target domains control matching.
+  const targets = internship.target_domains.map(normalize);
 
   return targets.some((target) =>
     studentTerms.some(
@@ -313,6 +316,7 @@ const domainMatches = (
     )
   );
 };
+
 
 const normalizeInternship = (item: Internship): Internship => ({
   ...item,
@@ -770,33 +774,57 @@ export default function StudentsPage() {
   // SAVE INTERNSHIP
   // ============================================
 
+
   const saveInternship = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
     setInternshipError("");
 
-    if (
-      !internshipForm.title.trim() ||
-      !internshipForm.company_name.trim() ||
-      !internshipForm.domain ||
-      !internshipForm.description.trim()
-    ) {
-      setInternshipError(
-        "Please complete the title, company, domain and description."
-      );
-      return;
-    }
+    // Identify which footer button submitted the form.
+    const nativeEvent = event.nativeEvent as SubmitEvent;
+    const submitter = nativeEvent.submitter as HTMLButtonElement | null;
 
-    if (
-      internshipForm.application_method === "External Link" &&
-      internshipForm.status === "Published" &&
-      !internshipForm.application_url.trim()
-    ) {
-      setInternshipError(
-        "An application URL is required before publishing."
-      );
-      return;
+    const requestedStatus =
+      (submitter?.value as InternshipStatus) ||
+      internshipForm.status ||
+      "Draft";
+
+    const isPublishing = requestedStatus === "Published";
+
+    // Drafts can be incomplete. Publishing requires these fields.
+    if (isPublishing) {
+      if (
+        !internshipForm.title.trim() ||
+        !internshipForm.company_name.trim() ||
+        !internshipForm.domain ||
+        !internshipForm.description.trim()
+      ) {
+        setInternshipError(
+          "To publish, complete the internship title, company, domain and description."
+        );
+        return;
+      }
+
+      if (
+        internshipForm.application_method === "External Link" &&
+        !internshipForm.application_url.trim()
+      ) {
+        setInternshipError(
+          "An application URL is required before publishing."
+        );
+        return;
+      }
+
+      if (
+        internshipForm.deadline &&
+        new Date(`${internshipForm.deadline}T23:59:59`) < new Date()
+      ) {
+        setInternshipError(
+          "The application deadline cannot be in the past."
+        );
+        return;
+      }
     }
 
     if (
@@ -812,16 +840,21 @@ export default function StudentsPage() {
     if (
       internshipForm.stipend_type === "Paid" &&
       internshipForm.stipend_amount !== "" &&
-      Number(internshipForm.stipend_amount) < 0
+      (
+        !Number.isFinite(Number(internshipForm.stipend_amount)) ||
+        Number(internshipForm.stipend_amount) < 0
+      )
     ) {
-      setInternshipError("Stipend cannot be negative.");
+      setInternshipError("Enter a valid non-negative stipend amount.");
       return;
     }
 
     const payload = {
       ...internshipForm,
+      status: requestedStatus,
       title: internshipForm.title.trim(),
       company_name: internshipForm.company_name.trim(),
+      domain: internshipForm.domain,
       description: internshipForm.description.trim(),
       responsibilities: internshipForm.responsibilities.trim(),
       required_skills: internshipForm.required_skills
@@ -834,10 +867,14 @@ export default function StudentsPage() {
       location: internshipForm.location.trim(),
       stipend_amount:
         internshipForm.stipend_type === "Paid" &&
-        internshipForm.stipend_amount !== ""
+          internshipForm.stipend_amount !== ""
           ? Number(internshipForm.stipend_amount)
           : null,
-      vacancies: Math.max(1, Number(internshipForm.vacancies) || 1),
+      vacancies: Math.max(
+        1,
+        Number(internshipForm.vacancies) || 1
+      ),
+      deadline: internshipForm.deadline || null,
       application_url: internshipForm.application_url.trim(),
     };
 
@@ -851,22 +888,32 @@ export default function StudentsPage() {
         : `${API_URL}/admin/internships`;
 
       const response = await fetch(url, {
-        method: editing ? "PATCH" : "POST",
+        method: editingInternship ? "PATCH" : "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(payload),
       });
 
       await readResponse(response);
+
+      // const data = await readResponse(response);
 
       setShowInternshipModal(false);
       setEditingInternship(null);
       setInternshipForm(EMPTY_FORM);
 
       setActionMessage(
-        editing
-          ? "Internship updated successfully."
-          : "Internship created successfully."
+        requestedStatus === "Draft"
+          ? editing
+            ? "Internship draft updated successfully."
+            : "Internship saved as draft successfully."
+          : requestedStatus === "Published"
+            ? editing
+              ? "Internship updated and published successfully."
+              : "Internship published successfully."
+            : "Internship saved successfully."
       );
 
       await fetchInternships();
@@ -1323,21 +1370,21 @@ export default function StudentsPage() {
 
                               {(student.status === "Rejected" ||
                                 student.status === "Suspended") && (
-                                <button
-                                  type="button"
-                                  className="admin-student-action restore"
-                                  title="Restore"
-                                  disabled={actionLoading === student.id}
-                                  onClick={() =>
-                                    updateStudentStatus(
-                                      student,
-                                      "Pending Review"
-                                    )
-                                  }
-                                >
-                                  <RefreshCw size={16} />
-                                </button>
-                              )}
+                                  <button
+                                    type="button"
+                                    className="admin-student-action restore"
+                                    title="Restore"
+                                    disabled={actionLoading === student.id}
+                                    onClick={() =>
+                                      updateStudentStatus(
+                                        student,
+                                        "Pending Review"
+                                      )
+                                    }
+                                  >
+                                    <RefreshCw size={16} />
+                                  </button>
+                                )}
                             </div>
                           </td>
                         </tr>
@@ -1648,10 +1695,12 @@ export default function StudentsPage() {
                 <Globe size={17} />
                 Student Visibility
               </h3>
+
               <p>
                 Published internships are made available to eligible
                 students through the Student Hub.
               </p>
+
               <ul>
                 <li>
                   <strong>All domains:</strong> Leave target domains
@@ -1744,7 +1793,6 @@ export default function StudentsPage() {
                     <label>
                       Internship Title *
                       <input
-                        required
                         value={internshipForm.title}
                         onChange={(e) =>
                           updateField("title", e.target.value)
@@ -2052,18 +2100,18 @@ export default function StudentsPage() {
 
                   {internshipForm.application_method ===
                     "External Link" && (
-                    <label className="admin-internship-full-field">
-                      Application URL
-                      <input
-                        type="url"
-                        value={internshipForm.application_url}
-                        onChange={(e) =>
-                          updateField("application_url", e.target.value)
-                        }
-                        placeholder="https://company.com/apply"
-                      />
-                    </label>
-                  )}
+                      <label className="admin-internship-full-field">
+                        Application URL
+                        <input
+                          type="url"
+                          value={internshipForm.application_url}
+                          onChange={(e) =>
+                            updateField("application_url", e.target.value)
+                          }
+                          placeholder="https://company.com/apply"
+                        />
+                      </label>
+                    )}
                 </section>
 
                 {/* PUBLICATION */}
@@ -2098,7 +2146,8 @@ export default function StudentsPage() {
                 </section>
               </div>
 
-              <div className="admin-student-modal-footer">
+
+              <div className="admin-student-modal-footer internship-form-footer">
                 <button
                   type="button"
                   className="admin-student-modal-button close"
@@ -2110,24 +2159,35 @@ export default function StudentsPage() {
 
                 <button
                   type="submit"
-                  className="admin-student-modal-button approve"
+                  name="internshipAction"
+                  value="Draft"
+                  className="admin-student-modal-button draft"
                   disabled={savingInternship}
                 >
                   {savingInternship ? (
-                    <>
-                      <Loader2 size={16} />
-                      Saving...
-                    </>
+                    <Loader2 size={16} />
                   ) : (
-                    <>
-                      <Save size={16} />
-                      {editingInternship
-                        ? "Update Internship"
-                        : "Save Internship"}
-                    </>
+                    <Save size={16} />
                   )}
+                  Save Draft
+                </button>
+
+                <button
+                  type="submit"
+                  name="internshipAction"
+                  value="Published"
+                  className="admin-student-modal-button publish"
+                  disabled={savingInternship}
+                >
+                  {savingInternship ? (
+                    <Loader2 size={16} />
+                  ) : (
+                    <Send size={16} />
+                  )}
+                  {editingInternship ? "Update & Publish" : "Publish Internship"}
                 </button>
               </div>
+
             </form>
           </div>
         </div>
@@ -2357,10 +2417,10 @@ export default function StudentsPage() {
                   {!Object.keys(
                     selectedStudent.legal_acceptance || {}
                   ).length && (
-                    <p className="admin-student-no-data">
-                      No legal acceptance information available.
-                    </p>
-                  )}
+                      <p className="admin-student-no-data">
+                        No legal acceptance information available.
+                      </p>
+                    )}
                 </div>
               </section>
 

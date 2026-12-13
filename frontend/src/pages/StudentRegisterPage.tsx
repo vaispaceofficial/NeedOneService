@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
     ArrowLeft,
     ArrowRight,
@@ -605,6 +605,8 @@ type StringField = {
 }[keyof StudentFormData];
 
 function StudentRegisterPage() {
+    const navigate = useNavigate();
+
     const [language, setLanguage] = useState<Language>("en");
     const t = translations[language];
 
@@ -630,6 +632,7 @@ function StudentRegisterPage() {
     const termsDocument = policyDocuments.find(
         (document) => document.document_type === "Terms & Conditions",
     );
+
     const privacyDocument = policyDocuments.find(
         (document) => document.document_type === "Privacy Policy",
     );
@@ -688,6 +691,7 @@ function StudentRegisterPage() {
                 const hasTerms = publishedDocuments.some(
                     (item) => item.document_type === "Terms & Conditions",
                 );
+
                 const hasPrivacy = publishedDocuments.some(
                     (item) => item.document_type === "Privacy Policy",
                 );
@@ -759,13 +763,13 @@ function StudentRegisterPage() {
             return;
         }
 
-        const field = type === "Terms & Conditions"
-            ? "terms"
-            : "privacyAccepted";
+        const field =
+            type === "Terms & Conditions" ? "terms" : "privacyAccepted";
 
-        const otherAccepted = type === "Terms & Conditions"
-            ? form.privacyAccepted
-            : form.terms;
+        const otherAccepted =
+            type === "Terms & Conditions"
+                ? form.privacyAccepted
+                : form.terms;
 
         setForm((previous) => ({ ...previous, [field]: checked }));
         setErrors((previous) => ({ ...previous, [field]: undefined }));
@@ -789,6 +793,7 @@ function StudentRegisterPage() {
         const file = input.files?.[0] ?? null;
 
         input.value = "";
+
         if (!file) return;
 
         const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -895,7 +900,7 @@ function StudentRegisterPage() {
         }
 
         if (index === 5) {
-            if (form.password.length < 8) {
+            if (form.password.length < 8 || form.password.length > 72) {
                 nextErrors.password = t.passwordShort;
             }
 
@@ -903,13 +908,20 @@ function StudentRegisterPage() {
                 nextErrors.confirmPassword = t.passwordMismatch;
             }
 
-            if (!policiesReady || policyError || !termsDocument || !privacyDocument) {
+            if (
+                !policiesReady ||
+                policyError ||
+                !termsDocument ||
+                !privacyDocument
+            ) {
                 nextErrors.terms = t.policyUnavailable;
             } else {
                 if (!form.terms) nextErrors.terms = t.acceptTerms;
+
                 if (!form.privacyAccepted) {
                     nextErrors.privacyAccepted = t.acceptPrivacy;
                 }
+
                 if (
                     form.terms &&
                     form.privacyAccepted &&
@@ -919,7 +931,9 @@ function StudentRegisterPage() {
                 }
             }
 
-            if (!form.consent) nextErrors.consent = t.acceptConsent;
+            if (!form.consent) {
+                nextErrors.consent = t.acceptConsent;
+            }
         }
 
         setErrors((previous) => ({ ...previous, ...nextErrors }));
@@ -940,6 +954,9 @@ function StudentRegisterPage() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
+    // =========================================================
+    // SECURE STUDENT REGISTRATION
+    // =========================================================
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -959,8 +976,6 @@ function StudentRegisterPage() {
 
         const submittedAt = new Date().toISOString();
 
-        // Only send fields supported by the current backend route.
-        // Passwords and actual file contents are deliberately excluded.
         const payload = {
             fullName: form.fullName.trim(),
             mobile: form.mobile.trim(),
@@ -992,8 +1007,14 @@ function StudentRegisterPage() {
             profilePhotoName: form.profilePhoto?.name ?? "",
             educationProofName: form.educationProof?.name ?? "",
 
+            // Passwords are transmitted to the backend over HTTP.
+            // The backend must hash the password before database storage.
+            password: form.password,
+            confirmPassword: form.confirmPassword,
+
             termsAccepted: true,
             privacyAccepted: true,
+            consent: form.consent,
 
             legalAcceptance: {
                 termsVersion: legalAcceptance.termsVersion,
@@ -1013,6 +1034,7 @@ function StudentRegisterPage() {
                 "http://localhost:5000/api/students/register",
                 {
                     method: "POST",
+                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
                     },
@@ -1030,7 +1052,6 @@ function StudentRegisterPage() {
                 );
             }
 
-            // Support the common response shapes returned by the API.
             const studentRecord =
                 result.student ??
                 result.data ??
@@ -1041,18 +1062,34 @@ function StudentRegisterPage() {
                 studentRecord.studentId ??
                 null;
 
+            if (!studentId) {
+                throw new Error(
+                    "Registration response did not contain a student ID. Please contact support before trying again.",
+                );
+            }
+
+            const studentStatus =
+                studentRecord.status ?? "Pending Review";
+
+            // Remove credentials from the object before browser storage.
+            const {
+                password: _password,
+                confirmPassword: _confirmPassword,
+                ...safePayload
+            } = payload;
+
             const savedApplication = {
-                ...payload,
+                ...safePayload,
                 studentId,
-                status: studentRecord.status ?? "Pending Review",
+                status: studentStatus,
                 submittedAt:
                     studentRecord.submittedAt ??
                     studentRecord.submitted_at ??
                     submittedAt,
             };
 
-            // The database is the primary record.
-            // Local storage is only a convenience for the frontend.
+            // The HttpOnly cookie is the real authentication mechanism.
+            // localStorage is only a cached frontend profile.
             try {
                 window.localStorage.setItem(
                     "oneservice_student_application",
@@ -1064,12 +1101,11 @@ function StudentRegisterPage() {
                     JSON.stringify({
                         id: studentId,
                         studentId,
-                        fullName: form.fullName,
-                        mobile: form.mobile,
-                        email: form.email,
-                        loggedIn: false,
-                        registrationStatus:
-                            studentRecord.status ?? "Pending Review",
+                        fullName: form.fullName.trim(),
+                        mobile: form.mobile.trim(),
+                        email: form.email.trim(),
+                        loggedIn: true,
+                        registrationStatus: studentStatus,
                     }),
                 );
 
@@ -1080,7 +1116,7 @@ function StudentRegisterPage() {
                 );
             } catch (storageError) {
                 console.error(
-                    "Student application was submitted, but local storage could not be updated:",
+                    "Student registration succeeded, but local storage could not be updated:",
                     storageError,
                 );
             }
@@ -1091,8 +1127,12 @@ function StudentRegisterPage() {
                 top: 0,
                 behavior: "smooth",
             });
+
+            // Redirect only after the backend has confirmed registration.
+            navigate("/student-hub", { replace: true });
+
         } catch (error) {
-            console.error("Student registration submission failed:", error);
+            console.error("Student registration failed:", error);
 
             setSubmitError(
                 error instanceof Error
@@ -1487,7 +1527,7 @@ function StudentRegisterPage() {
 
                             <span className="partner-login-note">
                                 {t.signIn}{" "}
-                                <Link to="/login">{t.login}</Link>
+                                <Link to="/student/login">{t.login}</Link>
                             </span>
                         </div>
                     </header>
@@ -1521,8 +1561,9 @@ function StudentRegisterPage() {
                         </div>
 
                         <p>{t.frontendNote}</p>
-                        <Link to="/" className="partner-submit-button">
-                            {t.home}
+
+                        <Link to="/student-hub" className="partner-submit-button">
+                            Open Student Hub
                             <ArrowRight size={16} />
                         </Link>
                     </section>
@@ -1570,7 +1611,8 @@ function StudentRegisterPage() {
                             t={t}
                         />
                         <div className="partner-login-note">
-                            {t.signIn} <Link to="/login">{t.login}</Link>
+                            {t.signIn}{" "}
+                            <Link to="/student/login">{t.login}</Link>
                         </div>
                     </div>
                 </header>
@@ -1700,7 +1742,7 @@ function StudentRegisterPage() {
                                 type="button"
                                 className="partner-back-button"
                                 onClick={goBack}
-                                disabled={step === 0}
+                                disabled={step === 0 || isSubmitting}
                             >
                                 <ArrowLeft size={16} />
                                 {t.back}
