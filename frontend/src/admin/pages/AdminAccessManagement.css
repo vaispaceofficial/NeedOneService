@@ -1,0 +1,406 @@
+
+/* =========================================================
+   ADMIN PANEL ACCESS
+========================================================= */
+
+.admin-access-page {
+  width: 100%;
+  color: #243247;
+}
+
+.admin-access-page .admin-page-header h1 {
+  color: #102b4e;
+}
+
+/* HEADER */
+
+.access-refresh-button {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid #dfe6ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #44546a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.access-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ALERTS */
+
+.access-alert {
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.access-alert.success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.access-alert.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+/* CARDS */
+
+.access-create-card,
+.access-members-card,
+.access-permissions-card {
+  padding: 22px;
+  margin-bottom: 20px;
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(16, 43, 78, 0.025);
+}
+
+.access-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 21px;
+}
+
+.access-heading-icon {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: #2563eb;
+}
+
+.access-section-heading h2 {
+  margin: 0;
+  color: #102b4e;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.access-section-heading p {
+  margin: 5px 0 0;
+  color: #8290a1;
+  font-size: 11px;
+}
+
+/* CREATE FORM */
+
+.access-create-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 13px;
+}
+
+.access-create-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #42516a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.access-create-form input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #243247;
+  font-family: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.access-create-form input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.access-create-form button,
+.access-save-button {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.access-create-form button:disabled,
+.access-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ADMIN TABLE */
+
+.access-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.access-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.access-table th {
+  padding: 13px 14px;
+  border-bottom: 1px solid #e8edf3;
+  background: #f8fafc;
+  color: #7c899a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.access-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid #edf0f4;
+  color: #536176;
+  font-size: 12px;
+}
+
+.access-table td strong {
+  color: #26364d;
+  font-weight: 700;
+}
+
+.access-status {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.access-status.active {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.access-status.disabled {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.access-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.access-edit-button,
+.access-status-button {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid #dce6f5;
+  border-radius: 7px;
+  background: #f5f8ff;
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.access-status-button {
+  width: 33px;
+  padding: 0;
+  border-color: #e5eaf1;
+  background: #fff;
+  color: #64748b;
+}
+
+.access-edit-button:hover,
+.access-status-button:hover {
+  background: #eaf1ff;
+}
+
+/* PERMISSIONS */
+
+.access-permission-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border: 1px solid #dce9ff;
+  border-radius: 9px;
+  background: #f5f9ff;
+  color: #41618e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.access-permission-list {
+  border: 1px solid #e8edf3;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.access-permission-row {
+  min-height: 66px;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 105px 115px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.access-permission-row:last-child {
+  border-bottom: 0;
+}
+
+.access-module-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.access-module-info strong {
+  color: #26364d;
+  font-size: 12px;
+}
+
+.access-module-info span {
+  color: #8a96a6;
+  font-size: 10px;
+}
+
+.access-check-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.access-check-label input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.access-check-label input:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.access-check-label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.access-permission-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.access-cancel-button {
+  height: 42px;
+  padding: 0 17px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.access-empty-state {
+  padding: 28px 15px;
+  border: 1px dashed #dfe6ef;
+  border-radius: 9px;
+  color: #8793a3;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .access-create-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .access-create-form button {
+    width: fit-content;
+  }
+}
+
+@media (max-width: 700px) {
+  .access-create-card,
+  .access-members-card,
+  .access-permissions-card {
+    padding: 15px;
+  }
+
+  .access-create-form {
+    grid-template-columns: 1fr;
+  }
+
+  .access-create-form button {
+    width: 100%;
+  }
+
+  .access-permission-row {
+    grid-template-columns: 1fr 80px 90px;
+    gap: 8px;
+    padding: 12px 9px;
+  }
+
+  .access-module-info span {
+    line-height: 1.4;
+  }
+
+  .access-permission-footer {
+    flex-wrap: wrap;
+  }
+}

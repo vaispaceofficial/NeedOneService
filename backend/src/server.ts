@@ -15,6 +15,10 @@ import studentsRoutes from "./routes/students.routes.js";
 import adminAuthRoutes from "./routes/adminAuth.routes.js";
 import adminStudentsRoutes from "./routes/adminStudents.routes.js";
 import adminInternshipsRoutes from "./routes/adminInternships.routes.js";
+import vendorsRoutes from "./routes/vendors.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
+import adminManagementRoutes from "./routes/adminManagement.routes.js";
+import { requireSuperAdmin } from "./middleware/adminPermission.js";
 
 // Authentication middleware
 import { adminAuth } from "./middleware/adminAuth.js";
@@ -67,11 +71,32 @@ app.use(
     adminInternshipsRoutes
 );
 
+// Admin dashboard
+app.use(
+    "/api/admin/dashboard",
+    adminAuth,
+    dashboardRoutes
+);
+
+app.use(
+  "/api/admin/management",
+  adminAuth,
+  requireSuperAdmin,
+  adminManagementRoutes
+);
+
 // ================================================
 // EXISTING PUBLIC ROUTES
 // ================================================
 
 // Legal documents
+// Legal document administration - protected
+app.use(
+    "/api/legal-documents/admin",
+    adminAuth
+);
+
+// Public legal document routes
 app.use("/api/legal-documents", legalDocumentsRoutes);
 
 // Registration consent
@@ -79,6 +104,9 @@ app.use("/api/registration-consents", registrationConsentRoutes);
 
 // Public student registration and internship access
 app.use("/api/students", studentsRoutes);
+
+
+app.use("/api/vendors", vendorsRoutes);
 
 // ================================================
 // ROOT API

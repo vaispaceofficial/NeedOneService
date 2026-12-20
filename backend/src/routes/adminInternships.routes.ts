@@ -1,6 +1,7 @@
 
 import { Router, type Request, type Response } from "express";
 import { pool } from "../config/database.js";
+import { requireAdminPermission } from "../middleware/adminPermission.js";
 
 const router = Router();
 
@@ -118,11 +119,6 @@ const normalizeUrl = (value: unknown): string => {
         return "";
     }
 
-    // Convert Markdown links:
-    // [https://example.com](https://example.com)
-    // into:
-    // https://example.com
-
     const markdownMatch = trimmed.match(
         /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/
     );
@@ -143,7 +139,6 @@ const normalizeDetails = (
 ): Record<string, unknown> => {
     const details = { ...body };
 
-    // Database-controlled properties
     delete details.id;
     delete details.status;
     delete details.created_at;
@@ -159,7 +154,6 @@ const normalizeDetails = (
             "role",
             "jobTitle",
         ],
-
         company: [
             "company",
             "companyName",
@@ -167,21 +161,18 @@ const normalizeDetails = (
             "organization",
             "organizationName",
         ],
-
         domain: [
             "domain",
             "internshipDomain",
             "category",
             "field",
         ],
-
         description: [
             "description",
             "jobDescription",
             "internshipDescription",
             "about",
         ],
-
         applicationUrl: [
             "applicationUrl",
             "application_url",
@@ -189,30 +180,25 @@ const normalizeDetails = (
             "applyUrl",
             "externalUrl",
         ],
-
         location: [
             "location",
             "workLocation",
             "jobLocation",
         ],
-
         deadline: [
             "deadline",
             "applicationDeadline",
             "lastDate",
         ],
-
         duration: [
             "duration",
             "internshipDuration",
         ],
-
         stipend: [
             "stipend",
             "salary",
             "monthlyStipend",
         ],
-
         vacancies: [
             "vacancies",
             "openings",
@@ -221,7 +207,6 @@ const normalizeDetails = (
         ],
     };
 
-    // Map alternate field names to canonical field names.
     for (const [canonical, possibleNames] of Object.entries(aliases)) {
         const matchingKey = possibleNames.find((key) => {
             const value = details[key];
@@ -238,19 +223,16 @@ const normalizeDetails = (
         }
     }
 
-    // Normalize application URL.
     if (details.applicationUrl !== undefined) {
         details.applicationUrl = normalizeUrl(
             details.applicationUrl
         );
     }
 
-    // Normalize company name.
     if (details.company !== undefined) {
         details.company = String(details.company).trim();
     }
 
-    // Normalize text fields.
     if (details.title !== undefined) {
         details.title = String(details.title).trim();
     }
@@ -311,10 +293,12 @@ const buildInternshipResponse = (row: InternshipRow) => {
 // ================================================
 // GET ALL INTERNSHIPS
 // GET /api/admin/internships
+// Permission: View
 // ================================================
 
 router.get(
     "/",
+    requireAdminPermission("students", "view"),
     async (_req: Request, res: Response): Promise<void> => {
         try {
             await ensureInternshipsTable();
@@ -351,10 +335,12 @@ router.get(
 // ================================================
 // GET SINGLE INTERNSHIP
 // GET /api/admin/internships/:id
+// Permission: View
 // ================================================
 
 router.get(
     "/:id",
+    requireAdminPermission("students", "view"),
     async (req: Request, res: Response): Promise<void> => {
         try {
             await ensureInternshipsTable();
@@ -411,10 +397,12 @@ router.get(
 // ================================================
 // CREATE INTERNSHIP
 // POST /api/admin/internships
+// Permission: Manage
 // ================================================
 
 router.post(
     "/",
+    requireAdminPermission("students", "manage"),
     async (req: Request, res: Response): Promise<void> => {
         try {
             await ensureInternshipsTable();
@@ -442,9 +430,6 @@ router.post(
                 });
                 return;
             }
-
-            // Drafts can be saved with incomplete details.
-            // Published internships must be complete.
 
             if (requestedStatus === "Published") {
                 const missingFields =
@@ -506,10 +491,12 @@ router.post(
 // ================================================
 // UPDATE INTERNSHIP
 // PATCH /api/admin/internships/:id
+// Permission: Manage
 // ================================================
 
 router.patch(
     "/:id",
+    requireAdminPermission("students", "manage"),
     async (req: Request, res: Response): Promise<void> => {
         try {
             await ensureInternshipsTable();
@@ -578,7 +565,6 @@ router.patch(
 
             const current = existing.rows[0];
 
-            // Normalize old database details before merging.
             const currentDetails =
                 normalizeDetails(current.details);
 
@@ -652,10 +638,12 @@ router.patch(
 // ================================================
 // UPDATE INTERNSHIP STATUS
 // PATCH /api/admin/internships/:id/status
+// Permission: Manage
 // ================================================
 
 router.patch(
     "/:id/status",
+    requireAdminPermission("students", "manage"),
     async (req: Request, res: Response): Promise<void> => {
         try {
             await ensureInternshipsTable();
@@ -702,7 +690,6 @@ router.patch(
                 return;
             }
 
-            // Normalize the existing JSONB data.
             const details = normalizeDetails(
                 existing.rows[0].details
             );
@@ -769,10 +756,12 @@ router.patch(
 // ================================================
 // DELETE INTERNSHIP
 // DELETE /api/admin/internships/:id
+// Permission: Manage
 // ================================================
 
 router.delete(
     "/:id",
+    requireAdminPermission("students", "manage"),
     async (req: Request, res: Response): Promise<void> => {
         try {
             await ensureInternshipsTable();

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { useNavigate } from "react-router-dom";
 
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 
@@ -60,7 +59,6 @@ const placeholders: Record<string, string> = { fullName: "Enter your full name",
 
 export default function VendorRegisterPage() {
 
-  const navigate = useNavigate();
 
   const [language, setLanguage] = useState<Language>("en"), [step, setStep] = useState(0), [data, setData] = useState<FormData>(initial), [errors, setErrors] = useState<Record<string, string>>({}), [generalError, setGeneralError] = useState(""), [showPassword, setShowPassword] = useState(false), [showConfirm, setShowConfirm] = useState(false), [submitting, setSubmitting] = useState(false), [submitted, setSubmitted] = useState(false), [showPreview, setShowPreview] = useState(false);
   const [legalDocuments, setLegalDocuments] = useState<LegalDocument[]>([]);
@@ -236,474 +234,168 @@ export default function VendorRegisterPage() {
 
 
 
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
 
-    e.preventDefault();
-
-
-
-    if (submitting) return;
-
-
-
-    if (!validate(5)) {
-
-      setGeneralError(t("requiredFields"));
-
-      return;
-
-    }
-
-
-
-    setSubmitting(true);
-
-    setGeneralError("");
-
-
-
-    try {
-
-      const registeredAt = new Date().toISOString();
-
-      const vendorId = `VND-${Date.now()}`;
-
-      if (!termsDocument || !privacyDocument || !data.terms || !data.privacy) {
-        setGeneralError("Please load and accept both currently published Vendor policies before submitting.");
-        return;
-      }
-
-      const legalAcceptance = {
-        termsAccepted: true,
-        termsVersion: getDocumentVersion(termsDocument),
-        termsDocumentId: termsDocument.document_id ?? null,
-        termsAcceptedAt: registeredAt,
-        privacyAccepted: true,
-        privacyVersion: getDocumentVersion(privacyDocument),
-        privacyDocumentId: privacyDocument.document_id ?? null,
-        privacyAcceptedAt: registeredAt,
-        acceptedAt: registeredAt,
-      };
-
-
-
-      // Read existing vendor directory.
-
-      let existingVendors: Record<string, unknown>[] = [];
-
-
-
-      try {
-
-        const rawVendors = localStorage.getItem("oneservice_vendors");
-
-
-
-        if (rawVendors) {
-
-          const parsed: unknown = JSON.parse(rawVendors);
-
-
-
-          if (Array.isArray(parsed)) {
-
-            existingVendors = parsed.filter(
-
-              (item): item is Record<string, unknown> =>
-
-                !!item &&
-
-                typeof item === "object" &&
-
-                !Array.isArray(item)
-
-            );
-
-          }
-
-        }
-
-      } catch {
-
-        console.error("Unable to read existing vendor directory.");
-
-      }
-
-
-
-      // Identify an existing vendor using stable contact details.
-
-      const normalizedMobile = data.mobile.trim();
-
-      const normalizedEmail = data.email.trim().toLowerCase();
-
-
-
-      const existingIndex = existingVendors.findIndex((vendor) => {
-
-        const vendorMobile = String(
-
-          vendor.mobile || vendor.phone || ""
-
-        ).trim();
-
-
-
-        const vendorEmail = String(vendor.email || "")
-
-          .trim()
-
-          .toLowerCase();
-
-
-
-        return (
-
-          vendorMobile === normalizedMobile ||
-
-          (!!normalizedEmail && vendorEmail === normalizedEmail)
-
-        );
-
-      });
-
-
-
-      const existingVendor =
-
-        existingIndex >= 0 ? existingVendors[existingIndex] : null;
-
-
-
-      // Public/profile-safe vendor information.
-
-      const vendorProfile = {
-
-        ...existingVendor,
-
-
-
-        id: existingVendor?.id || vendorId,
-
-        vendorId:
-
-          existingVendor?.vendorId ||
-
-          existingVendor?.id ||
-
-          vendorId,
-
-
-
-        role: "vendor",
-
-        accountType: "vendor",
-        legalAcceptance,
-
-
-
+const submit = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+
+  if (submitting) return;
+
+  if (!validate(5)) {
+    setGeneralError(t("requiredFields"));
+    return;
+  }
+
+  if (!termsDocument || !privacyDocument || !data.terms || !data.privacy) {
+    setGeneralError(
+      "Please load and accept both currently published Vendor policies before submitting."
+    );
+    return;
+  }
+
+  setSubmitting(true);
+  setGeneralError("");
+
+  try {
+    const registeredAt = new Date().toISOString();
+
+    const legalAcceptance = {
+      termsAccepted: true,
+      termsVersion: getDocumentVersion(termsDocument),
+      termsDocumentId: termsDocument.document_id ?? null,
+      termsAcceptedAt: registeredAt,
+
+      privacyAccepted: true,
+      privacyVersion: getDocumentVersion(privacyDocument),
+      privacyDocumentId: privacyDocument.document_id ?? null,
+      privacyAcceptedAt: registeredAt,
+
+      acceptedAt: registeredAt,
+    };
+
+    const response = await fetch(`${API_BASE}/vendors/register`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
         fullName: data.fullName.trim(),
-
-        name: data.fullName.trim(),
-
-
-
-        mobile: normalizedMobile,
-
-        phone: normalizedMobile,
-
-        email: normalizedEmail,
-
-        alternateMobile: data.alternateMobile.trim(),
-
-
+        mobile: data.mobile.trim(),
+        email: data.email.trim().toLowerCase(),
 
         businessName: data.businessName.trim(),
-
         businessType: data.businessType,
-
         businessCategory: data.businessCategory,
 
-
+        gstNumber: data.gstNumber.trim(),
+        panNumber: data.panNumber.trim(),
 
         businessAddress: data.businessAddress.trim(),
-
         city: data.city.trim(),
-
         state: data.state.trim(),
-
         pincode: data.pincode.trim(),
 
-
-
+        alternateMobile: data.alternateMobile.trim(),
         products: data.products.trim(),
-
         productBrands: data.productBrands.trim(),
-
         productDescription: data.productDescription.trim(),
-
         minimumOrder: data.minimumOrder,
 
-
-
         deliveryAvailable: data.deliveryAvailable,
-
         deliveryRadius: data.deliveryRadius.trim(),
-
         shippingMethod: data.shippingMethod,
-
         returnPolicy: data.returnPolicy.trim(),
 
+        password: data.password,
+        confirmPassword: data.confirmPassword,
 
-
-        // Admin approval status is preserved on profile updates.
-
-        status: existingVendor?.status || "Pending",
-
-
-
-        // Registration verification is tracked separately.
-
-        registrationStatus:
-
-          existingVendor?.registrationStatus ||
-
-          "Pending Verification",
-
-
-
-        registeredAt:
-
-          existingVendor?.registeredAt || registeredAt,
-
-
-
-        updatedAt: registeredAt,
-
-      };
-
-
-
-      // Add a new vendor or update the existing vendor.
-
-      if (existingIndex >= 0) {
-
-        existingVendors[existingIndex] = {
-
-          ...existingVendors[existingIndex],
-
-          ...vendorProfile,
-
-        };
-
-      } else {
-
-        existingVendors.unshift(vendorProfile);
-
-      }
-
-
-
-      // Main shared vendor directory:
-
-      // Admin Onboarding and City Listings read this key.
-
-      localStorage.setItem(
-
-        "oneservice_vendors",
-
-        JSON.stringify(existingVendors)
-
-      );
-
-
-
-      // Preserve the individual vendor profile integration.
-
-      localStorage.setItem(
-
-        "oneservice_vendor",
-
-        JSON.stringify(vendorProfile)
-
-      );
-
-
-
-      // Update the currently logged-in account.
-
-      let existingUser: Record<string, unknown> = {};
-
-
-
-      try {
-
-        const rawUser = localStorage.getItem("oneservice_user");
-
-
-
-        if (rawUser) {
-
-          const parsed: unknown = JSON.parse(rawUser);
-
-
-
-          if (
-
-            parsed &&
-
-            typeof parsed === "object" &&
-
-            !Array.isArray(parsed)
-
-          ) {
-
-            existingUser = parsed as Record<string, unknown>;
-
-          }
-
-        }
-
-      } catch {
-
-        console.error("Unable to read existing user profile.");
-
-      }
-
-
-
-      const activeAccount = {
-
-        ...existingUser,
-
-
-
-        // Preserve the actual account ID.
-
-        id: existingUser.id || vendorProfile.vendorId,
-
-
-
-        role: "vendor",
-
-        accountType: "vendor",
         legalAcceptance,
+      }),
+    });
 
+    const result = await response.json() as {
+      success?: boolean;
+      message?: string;
+      vendor?: Record<string, unknown>;
+    };
 
-
-        fullName: data.fullName.trim(),
-
-        name: data.fullName.trim(),
-
-
-
-        email: normalizedEmail,
-
-        mobile: normalizedMobile,
-
-        phone: normalizedMobile,
-
-
-
-        vendorId: vendorProfile.vendorId,
-
-        businessName: data.businessName.trim(),
-
-        businessCategory: data.businessCategory,
-
-
-
-        city: data.city.trim(),
-
-        state: data.state.trim(),
-
-
-
-        status: "Pending Verification",
-
-        registeredAt,
-
-      };
-
-
-
-      localStorage.setItem(
-
-        "oneservice_user",
-
-        JSON.stringify(activeAccount)
-
+    if (!response.ok || !result.success || !result.vendor) {
+      throw new Error(
+        result.message || "Unable to complete vendor registration."
       );
-
-
-
-      localStorage.setItem(
-
-        "oneservice_workspace_role",
-
-        "vendor"
-
-      );
-
-
-
-      // Notify all connected OneService frontend modules.
-
-      window.dispatchEvent(
-
-        new Event("oneservice-vendors-change")
-
-      );
-
-
-
-      window.dispatchEvent(
-
-        new Event("oneservice-vendor-change")
-
-      );
-
-
-
-      window.dispatchEvent(
-
-        new Event("oneservice-auth-change")
-
-      );
-
-
-
-      window.dispatchEvent(
-
-        new Event("oneservice-workspace-change")
-
-      );
-
-
-
-      navigate("/profile", { replace: true });
-
-
-
-    } catch (error) {
-
-      console.error("Vendor registration failed:", error);
-
-
-
-      setGeneralError(
-
-        "Unable to save your vendor registration. Please try again."
-
-      );
-
-    } finally {
-
-      setSubmitting(false);
-
     }
 
-  };
+    const vendor = result.vendor;
+
+    const vendorProfile = {
+      ...vendor,
+      role: "vendor",
+      accountType: "vendor",
+      vendorId: vendor.vendorId || vendor.id,
+      registrationStatus: "Pending Review",
+    };
+
+    // Minimal UI cache only. Authentication uses the HTTP-only cookie.
+    localStorage.setItem(
+      "oneservice_vendor",
+      JSON.stringify(vendorProfile)
+    );
+
+    const activeAccount = {
+      id: vendor.id,
+      vendorId: vendor.vendorId || vendor.id,
+
+      role: "vendor",
+      accountType: "vendor",
+
+      fullName: vendor.fullName,
+      name: vendor.fullName,
+
+      email: vendor.email,
+      mobile: vendor.mobile,
+      phone: vendor.mobile,
+
+      businessName: vendor.businessName,
+      businessCategory: vendor.businessCategory,
+
+      city: vendor.city,
+      state: vendor.state,
+
+      status: "Pending Review",
+      registrationStatus: "Pending Review",
+      registeredAt: vendor.registeredAt || registeredAt,
+    };
+
+    localStorage.setItem(
+      "oneservice_user",
+      JSON.stringify(activeAccount)
+    );
+
+    localStorage.setItem(
+      "oneservice_workspace_role",
+      "vendor"
+    );
+
+    window.dispatchEvent(new Event("oneservice-vendor-change"));
+    window.dispatchEvent(new Event("oneservice-auth-change"));
+    window.dispatchEvent(new Event("oneservice-workspace-change"));
+
+    setSubmitted(true);
+
+  } catch (error) {
+    console.error("Vendor registration failed:", error);
+
+    setGeneralError(
+      error instanceof Error
+        ? error.message
+        : "Unable to save your vendor registration. Please try again."
+    );
+
+  } finally {
+    setSubmitting(false);
+  }
+};
+
 
 
 

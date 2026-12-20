@@ -1,6 +1,7 @@
 
 import { Router, Request, Response } from "express";
 import { pool } from "../config/database.js";
+import { requireAdminPermission } from "../middleware/adminPermission.js";
 
 const router = Router();
 
@@ -42,9 +43,9 @@ const getRouteParam = (
 // GET ALL LEGAL DOCUMENTS (ADMIN)
 // GET /api/legal-documents/admin
 // ================================================
-
 router.get(
   "/admin",
+  requireAdminPermission("compliance", "view"),
   async (_req: Request, res: Response) => {
     try {
       const result = await pool.query(
@@ -92,6 +93,7 @@ router.get(
 
 router.put(
   "/admin/:partnerType/:documentType",
+  requireAdminPermission("compliance", "manage"),
   async (req: Request, res: Response) => {
     try {
       const partnerType = getRouteParam(
@@ -184,6 +186,7 @@ router.put(
 
 router.post(
   "/admin/:partnerType/:documentType/publish",
+  requireAdminPermission("compliance", "manage"),
   async (req: Request, res: Response) => {
     const client = await pool.connect();
 

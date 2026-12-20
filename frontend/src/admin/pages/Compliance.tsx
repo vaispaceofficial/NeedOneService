@@ -360,7 +360,10 @@ export default function Compliance() {
     try {
       setApiError("");
 
-      const response = await fetch(API_URL);
+      const response = await fetch(API_URL, {
+        method: "GET",
+        credentials: "include",
+      });
       const data = await response.json();
 
       if (!response.ok || !data.success) {
@@ -396,7 +399,11 @@ export default function Compliance() {
       setDocumentsLoading(true);
 
       const response = await fetch(
-        `${LEGAL_API_URL}/admin`
+        `${LEGAL_API_URL}/admin`,
+        {
+          method: "GET",
+          credentials: "include",
+        }
       );
 
       const data = await response.json();
@@ -1402,13 +1409,12 @@ export default function Compliance() {
 
                         <td>
                           <span
-                            className={`compliance-status ${
-                              document.status === "Published"
-                                ? "reviewed"
-                                : document.status === "Draft"
-                                  ? "pending"
-                                  : "rejected"
-                            }`}
+                            className={`compliance-status ${document.status === "Published"
+                              ? "reviewed"
+                              : document.status === "Draft"
+                                ? "pending"
+                                : "rejected"
+                              }`}
                           >
                             {document.status}
                           </span>

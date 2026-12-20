@@ -1,12 +1,16 @@
-
 import { Router, Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+import { pool } from "../config/database.js";
+
 import {
   ADMIN_COOKIE_NAME,
   getAdminJwtSecret,
+  adminAuth,
 } from "../middleware/adminAuth.js";
+
+import { ADMIN_MODULES } from "../middleware/adminPermission.js";
 
 const router = Router();
 
@@ -24,13 +28,32 @@ const getCookieOptions = () => ({
   path: "/",
 });
 
-// Prevent browser caching of authentication responses.
 const preventCaching = (res: Response) => {
   res.set({
     "Cache-Control": "no-store, no-cache, must-revalidate, private",
     Pragma: "no-cache",
     Expires: "0",
   });
+};
+
+const createAdminToken = (
+  adminId: string,
+  accountType: "super_admin" | "admin"
+) => {
+  return jwt.sign(
+    {
+      role: "admin",
+      accountType,
+    },
+    getAdminJwtSecret(),
+    {
+      subject: adminId,
+      expiresIn: TOKEN_EXPIRY,
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+      algorithm: "HS256",
+    }
+  );
 };
 
 // ================================================
@@ -53,27 +76,73 @@ router.post("/login", async (req: Request, res: Response) => {
       return;
     }
 
-    const configuredAdminId = process.env.ADMIN_ID;
-    const passwordHash = process.env.ADMIN_PASSWORD_HASH;
+    getAdminJwtSecret();
 
-    if (!configuredAdminId || !passwordHash) {
-      res.status(503).json({
-        success: false,
-        message: "Admin authentication is not configured.",
+    const configuredAdminId = process.env.ADMIN_ID;
+    const superAdminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
+
+    // ENVIRONMENT-BASED SUPER ADMIN
+
+    if (configuredAdminId && adminId === configuredAdminId) {
+      if (!superAdminPasswordHash) {
+        res.status(503).json({
+          success: false,
+          message: "Super Admin authentication is not configured.",
+        });
+        return;
+      }
+
+      const validPassword = await bcrypt.compare(
+        password,
+        superAdminPasswordHash
+      );
+
+      if (!validPassword) {
+        res.status(401).json({
+          success: false,
+          message: "Invalid admin ID or password.",
+        });
+        return;
+      }
+
+      const token = createAdminToken(adminId, "super_admin");
+
+      res.cookie(
+        ADMIN_COOKIE_NAME,
+        token,
+        getCookieOptions()
+      );
+
+      res.json({
+        success: true,
+        message: "Super Admin login successful.",
+        admin: {
+          adminId,
+          role: "super_admin",
+          fullName: "Super Admin",
+        },
       });
+
       return;
     }
 
-    const secret = getAdminJwtSecret();
+    // DATABASE-BASED ADMIN MEMBER
 
-    const validId = adminId === configuredAdminId;
-
-    const validPassword = await bcrypt.compare(
-      password,
-      passwordHash
+    const result = await pool.query(
+      `SELECT
+          id,
+          admin_id,
+          full_name,
+          password_hash,
+          role,
+          status
+       FROM public.admin_accounts
+       WHERE admin_id = $1
+       LIMIT 1`,
+      [adminId]
     );
 
-    if (!validId || !validPassword) {
+    if (result.rows.length === 0) {
       res.status(401).json({
         success: false,
         message: "Invalid admin ID or password.",
@@ -81,19 +150,30 @@ router.post("/login", async (req: Request, res: Response) => {
       return;
     }
 
-    const token = jwt.sign(
-      {
-        role: "admin",
-      },
-      secret,
-      {
-        subject: configuredAdminId,
-        expiresIn: TOKEN_EXPIRY,
-        issuer: JWT_ISSUER,
-        audience: JWT_AUDIENCE,
-        algorithm: "HS256",
-      }
+    const account = result.rows[0];
+
+    if (account.status !== "active" || account.role !== "admin") {
+      res.status(403).json({
+        success: false,
+        message: "This admin account is disabled.",
+      });
+      return;
+    }
+
+    const validPassword = await bcrypt.compare(
+      password,
+      account.password_hash
     );
+
+    if (!validPassword) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid admin ID or password.",
+      });
+      return;
+    }
+
+    const token = createAdminToken(adminId, "admin");
 
     res.cookie(
       ADMIN_COOKIE_NAME,
@@ -105,7 +185,8 @@ router.post("/login", async (req: Request, res: Response) => {
       success: true,
       message: "Admin login successful.",
       admin: {
-        adminId: configuredAdminId,
+        adminId: account.admin_id,
+        fullName: account.full_name,
         role: "admin",
       },
     });
@@ -139,17 +220,15 @@ router.post("/logout", (_req: Request, res: Response) => {
 });
 
 // ================================================
-// CHECK ADMIN SESSION
+// CHECK ADMIN SESSION AND PERMISSIONS
 // GET /api/admin/auth/me
 // ================================================
 
-router.get("/me", (req: Request, res: Response) => {
+router.get("/me", adminAuth, async (req: Request, res: Response) => {
   preventCaching(res);
 
   try {
-    const token = req.cookies?.[ADMIN_COOKIE_NAME];
-
-    if (!token || typeof token !== "string") {
+    if (!req.admin) {
       res.status(401).json({
         success: false,
         authenticated: false,
@@ -158,46 +237,85 @@ router.get("/me", (req: Request, res: Response) => {
       return;
     }
 
-    const decoded = jwt.verify(
-      token,
-      getAdminJwtSecret(),
-      {
-        algorithms: ["HS256"],
-        issuer: JWT_ISSUER,
-        audience: JWT_AUDIENCE,
-      }
-    ) as jwt.JwtPayload;
+    let fullName = "Super Admin";
 
-    if (
-      decoded.role !== "admin" ||
-      decoded.sub !== process.env.ADMIN_ID
-    ) {
-      res.status(401).json({
-        success: false,
-        authenticated: false,
-        message: "Invalid admin session.",
+    let permissions: {
+      moduleKey: string;
+      canView: boolean;
+      canManage: boolean;
+    }[] = [];
+
+    // SUPER ADMIN: FULL ACCESS
+
+    if (req.admin.role === "super_admin") {
+      permissions = ADMIN_MODULES.map((moduleKey) => ({
+        moduleKey,
+        canView: true,
+        canManage: true,
+      }));
+    }
+
+    // ADMIN MEMBER: DATABASE-ASSIGNED ACCESS
+
+    else if (req.admin.role === "admin") {
+      const accountResult = await pool.query(
+        `SELECT
+            id,
+            full_name
+         FROM public.admin_accounts
+         WHERE admin_id = $1
+           AND status = 'active'
+         LIMIT 1`,
+        [req.admin.id]
+      );
+
+      if (accountResult.rows.length === 0) {
+        res.status(403).json({
+          success: false,
+          authenticated: false,
+          message: "Admin account is disabled or unavailable.",
+        });
+        return;
+      }
+
+      const account = accountResult.rows[0];
+
+      fullName = account.full_name || "Admin";
+
+      const permissionResult = await pool.query(
+        `SELECT
+            module_key,
+            can_view,
+            can_manage
+         FROM public.admin_permissions
+         WHERE admin_account_id = $1`,
+        [account.id]
+      );
+
+      permissions = ADMIN_MODULES.map((moduleKey) => {
+        const permission = permissionResult.rows.find(
+          (row) => row.module_key === moduleKey
+        );
+
+        return {
+          moduleKey,
+          canView: permission?.can_view === true,
+          canManage: permission?.can_manage === true,
+        };
       });
-      return;
     }
 
     res.json({
       success: true,
       authenticated: true,
       admin: {
-        adminId: decoded.sub,
-        role: decoded.role,
+        adminId: req.admin.id,
+        fullName,
+        role: req.admin.role,
+        permissions,
       },
     });
   } catch (error) {
-    if (error instanceof jwt.JsonWebTokenError) {
-      res.status(401).json({
-        success: false,
-        authenticated: false,
-        message: "Admin session has expired or is invalid.",
-      });
-      return;
-    }
-
     console.error("Admin session verification error:", error);
 
     res.status(500).json({

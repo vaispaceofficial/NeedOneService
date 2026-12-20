@@ -83,6 +83,7 @@ import AdminLayout from "./admin/components/AdminLayout";
 import AdminProtectedRoute from "./admin/components/AdminProtectedRoute";
 
 import AdminDashboard from "./admin/pages/AdminDashboard";
+import AdminAccessManagement from "./admin/pages/AdminAccessManagement";
 import BookServicesPage from "./admin/pages/Professionals";
 import ProductsPage from "./admin/pages/Marketplace";
 import BusinessesPage from "./admin/pages/Citylistings";
@@ -1213,6 +1214,11 @@ function AppContent() {
             <Route
               index
               element={<AdminDashboard />}
+            />
+
+            <Route
+              path="access"
+              element={<AdminAccessManagement />}
             />
 
             {/* PROFESSIONALS */}
