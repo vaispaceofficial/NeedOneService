@@ -9,7 +9,7 @@ type CityListingAdProps = {
 };
 
 export default function CityListingAd({
-  title = "Promote your business on OneService",
+  title = "Promote your business on NeedOneService",
   description = "Reach more local customers with a featured advertisement.",
   image,
   label = "Sponsored",

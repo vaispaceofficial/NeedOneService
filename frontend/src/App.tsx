@@ -330,7 +330,7 @@ function Navbar() {
       path: "/register-vendor",
       icon: "🏪",
       title: "Business & Vendors",
-      description: "Grow your business with OneService",
+      description: "Grow your business with NeedOneService",
     },
     {
       path: "/register-student",
@@ -620,7 +620,7 @@ function ServiceCardStack() {
       <div
         className="service-card-stack"
         ref={stackRef}
-        aria-label="Explore OneService categories"
+        aria-label="Explore NeedOneService categories"
       >
         {orderedCards.map((service, index) => {
           const Icon = service.icon;

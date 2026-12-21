@@ -764,7 +764,7 @@ function ProductDetailsPage() {
 
               <p>
                 Have you used this product? Share your thoughts
-                with other OneService customers.
+                with other NeedOneService customers.
               </p>
 
               <button

@@ -1346,7 +1346,7 @@ export default function ProfessionalHub() {
             </Link>
 
             <div>
-              <p className="ph-eyebrow">ONESERVICE</p>
+              <p className="ph-eyebrow">NEEDONESERVICE</p>
               <h1>Professional Hub</h1>
             </div>
           </div>

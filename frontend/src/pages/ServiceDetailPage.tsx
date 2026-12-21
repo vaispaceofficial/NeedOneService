@@ -99,8 +99,12 @@ type ServiceRequest = {
 
   serviceId: string;
   serviceName: string;
+  /** Comma-separated compatibility fields for existing admin views. */
   commonIssue: string;
   serviceType: string;
+  /** Full multi-select values for newer views. */
+  commonIssues: string[];
+  serviceTypes: string[];
 
   preferredProfessionalId: string | null;
   preferredProfessionalName: string | null;
@@ -730,11 +734,11 @@ function ServiceDetailPage() {
      SERVICE SELECTION
   ======================================================= */
 
-  const [selectedIssue, setSelectedIssue] =
-    useState<string | null>(null);
+  const [selectedIssues, setSelectedIssues] =
+    useState<string[]>([]);
 
-  const [selectedType, setSelectedType] =
-    useState<string | null>(null);
+  const [selectedTypes, setSelectedTypes] =
+    useState<string[]>([]);
 
   /* =======================================================
      BOOKING POPUP
@@ -786,7 +790,19 @@ function ServiceDetailPage() {
   ======================================================= */
 
   const canBook =
-    selectedIssue !== null && selectedType !== null;
+    selectedIssues.length > 0 && selectedTypes.length > 0;
+
+  const toggleSelection = (
+    current: string[],
+    value: string,
+    update: (next: string[]) => void
+  ) => {
+    update(
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value]
+    );
+  };
 
   const topProfessional = professionals[0] ?? null;
 
@@ -867,7 +883,11 @@ function ServiceDetailPage() {
     phone: string,
     requestType: "booking" | "callback"
   ): boolean => {
-    if (!service || !selectedIssue || !selectedType) {
+    if (
+      !service ||
+      selectedIssues.length === 0 ||
+      selectedTypes.length === 0
+    ) {
       return false;
     }
 
@@ -889,8 +909,11 @@ function ServiceDetailPage() {
 
       serviceId: service.id,
       serviceName: service.name,
-      commonIssue: selectedIssue,
-      serviceType: selectedType,
+      // Keep legacy string fields readable by existing admin screens.
+      commonIssue: selectedIssues.join(", "),
+      serviceType: selectedTypes.join(", "),
+      commonIssues: [...selectedIssues],
+      serviceTypes: [...selectedTypes],
 
       preferredProfessionalId:
         realProfessional?.id ?? null,
@@ -1066,12 +1089,16 @@ function ServiceDetailPage() {
             <h2>What can we help with?</h2>
 
             <p className="issues-helper-text">
-              Choose one of the issues below to continue.
+              Select all the issues you need help with.
+            </p>
+
+            <p className="issues-helper-text" aria-live="polite">
+              {selectedIssues.length} issue{selectedIssues.length === 1 ? "" : "s"} selected
             </p>
 
             <div className="issues-grid">
               {service.commonIssues.map((issue) => {
-                const isSelected = selectedIssue === issue;
+                const isSelected = selectedIssues.includes(issue);
 
                 return (
                   <button
@@ -1082,8 +1109,10 @@ function ServiceDetailPage() {
                     }`}
                     aria-pressed={isSelected}
                     onClick={() =>
-                      setSelectedIssue(
-                        isSelected ? null : issue
+                      toggleSelection(
+                        selectedIssues,
+                        issue,
+                        setSelectedIssues
                       )
                     }
                   >
@@ -1107,9 +1136,13 @@ function ServiceDetailPage() {
 
             <h2>Choose the service you need</h2>
 
+            <p className="issues-helper-text" aria-live="polite">
+              {selectedTypes.length} service type{selectedTypes.length === 1 ? "" : "s"} selected
+            </p>
+
             <div className="service-type-grid">
               {service.serviceTypes.map((type) => {
-                const isSelected = selectedType === type;
+                const isSelected = selectedTypes.includes(type);
 
                 return (
                   <button
@@ -1120,8 +1153,10 @@ function ServiceDetailPage() {
                     }`}
                     aria-pressed={isSelected}
                     onClick={() =>
-                      setSelectedType(
-                        isSelected ? null : type
+                      toggleSelection(
+                        selectedTypes,
+                        type,
+                        setSelectedTypes
                       )
                     }
                   >
@@ -1347,7 +1382,7 @@ function ServiceDetailPage() {
               <details open>
                 <summary>How do I book this service?</summary>
                 <p>
-                  Select a common issue and a service type, then
+                  Select one or more common issues and service types, then
                   click Book Now to continue with your booking.
                 </p>
               </details>
@@ -1440,8 +1475,8 @@ function ServiceDetailPage() {
 
             {!canBook && (
               <small className="booking-hint">
-                Choose a common issue and service type to
-                continue.
+                Select at least one common issue and one service type
+                to continue.
               </small>
             )}
           </div>
@@ -1808,20 +1843,20 @@ function ServiceDetailPage() {
                     </div>
 
                     <div className="booking-popup-selection">
-                      <span>Common Issue</span>
-                      <strong>{selectedIssue}</strong>
+                      <span>Common Issues</span>
+                      <strong>{selectedIssues.join(", ")}</strong>
                     </div>
 
                     <div className="booking-popup-selection">
-                      <span>Service Type</span>
-                      <strong>{selectedType}</strong>
+                      <span>Service Types</span>
+                      <strong>{selectedTypes.join(", ")}</strong>
                     </div>
 
                     <div className="booking-popup-selection">
                       <span>Professional</span>
                       <strong>
                         {confirmedProfessionalDetails?.name ??
-                          "Assigned by OneService"}
+                          "Assigned by NeedOneService"}
                       </strong>
                     </div>
 
@@ -2028,20 +2063,20 @@ function ServiceDetailPage() {
                 </div>
 
                 <div className="booking-popup-selection">
-                  <span>Common Issue</span>
-                  <strong>{selectedIssue}</strong>
+                  <span>Common Issues</span>
+                  <strong>{selectedIssues.join(", ")}</strong>
                 </div>
 
                 <div className="booking-popup-selection">
-                  <span>Service Type</span>
-                  <strong>{selectedType}</strong>
+                  <span>Service Types</span>
+                  <strong>{selectedTypes.join(", ")}</strong>
                 </div>
 
                 <div className="booking-popup-selection">
                   <span>Professional</span>
                   <strong>
                     {confirmedProfessionalDetails?.name ??
-                      "Assigned by OneService"}
+                      "Assigned by NeedOneService"}
                   </strong>
                 </div>
 

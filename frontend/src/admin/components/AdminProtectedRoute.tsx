@@ -214,7 +214,7 @@ export default function AdminProtectedRoute() {
 
             <p className="access-security-note">
               <ShieldAlert size={14} />
-              This page is protected by OneService security.
+              This page is protected by NeedOneService security.
             </p>
           </div>
         </div>

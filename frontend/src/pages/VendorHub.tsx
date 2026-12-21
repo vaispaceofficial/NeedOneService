@@ -3013,7 +3013,7 @@ function VendorHub() {
                             <h2>Advertise Your Business</h2>
                             <p>
                                 Create an advertisement for your business and preview
-                                how it could appear on OneService.
+                                how it could appear on NeedOneService.
                             </p>
                         </div>
                     </div>
@@ -3201,7 +3201,7 @@ function VendorHub() {
 
                                 <div className="vh-sponsored-copy">
                                     <h3>
-                                        {adDraft.title || "Promote your business on OneService"}
+                                        {adDraft.title || "Promote your business on "}
                                     </h3>
                                     <p>
                                         {adDraft.description ||

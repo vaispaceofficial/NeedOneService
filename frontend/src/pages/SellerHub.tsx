@@ -629,7 +629,7 @@ export default function SellerHub() {
    * Remove the seller profile and registration data.
    *
    * IMPORTANT:
-   * Do not delete oneservice_seller_products here.
+   * Do not delete NeedOneService_seller_products here.
    * It is the shared catalogue and may contain products
    * belonging to multiple sellers.
    *
@@ -2156,7 +2156,7 @@ export default function SellerHub() {
               account? Your seller profile and registration information
               will be removed from this browser. Shared product catalogue
               records will be preserved to protect product data belonging
-              to other sellers. Your regular OneService login and other
+              to other sellers. Your regular NeedOneService login and other
               account types will remain unaffected.
             </p>
 

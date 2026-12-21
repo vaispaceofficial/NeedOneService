@@ -1308,7 +1308,7 @@ function CityListingsPage() {
             <span>FOR LOCAL BUSINESSES</span>
             <h2>Want to list your business?</h2>
             <p>
-              Help people discover your business through OneService City
+              Help people discover your business through NeedOneService City
               Listings.
             </p>
           </div>

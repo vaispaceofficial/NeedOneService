@@ -27,7 +27,7 @@ const defaultProcess = [
   "Choose your issue and service type",
   "Book now or request a callback",
   "Confirm your contact details",
-  "OneService coordinates your request",
+  "NeedOneService coordinates your request",
   "Professional visits and completes the service",
 ];
 
@@ -35,7 +35,7 @@ const defaultBenefits = [
   "Convenient doorstep service",
   "Clear starting prices",
   "Flexible scheduling",
-  "Support from OneService",
+  "Support from NeedOneService",
 ];
 
 const defaultLocations = [

@@ -360,7 +360,7 @@ export default function AdminDashboard() {
 
           <p>
             Monitor registrations, manage operations and oversee
-            your OneService platform from one place.
+            your NeedOneService platform from one place.
           </p>
         </div>
 
@@ -450,7 +450,7 @@ export default function AdminDashboard() {
             <h2>Management Workspace</h2>
 
             <p>
-              Access and manage all major OneService operations.
+              Access and manage all major NeedOneService operations.
             </p>
           </div>
 

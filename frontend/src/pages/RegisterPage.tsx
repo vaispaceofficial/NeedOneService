@@ -99,12 +99,12 @@ function RegisterPage() {
 
             <Link to="/" className="register-logo">
               <span className="register-logo-mark">O</span>
-              <span>OneService</span>
+              <span>NeedOneService</span>
             </Link>
 
             <div className="register-brand-main">
               <span className="register-overline">
-                WELCOME TO ONESERVICE
+                WELCOME TO NEEDONESERVICE
               </span>
 
               <h1>
@@ -114,7 +114,7 @@ function RegisterPage() {
               </h1>
 
               <p>
-                Create your OneService account and get access to
+                Create your NeedOneService account and get access to
                 trusted home services, maintenance support and
                 products — all in one place.
               </p>
@@ -186,7 +186,7 @@ function RegisterPage() {
               <div className="register-mobile-logo">
                 <Link to="/" className="register-logo">
                   <span className="register-logo-mark">O</span>
-                  <span>OneService</span>
+                  <span>NeedOneService</span>
                 </Link>
               </div>
 
@@ -194,7 +194,7 @@ function RegisterPage() {
                 CREATE YOUR ACCOUNT
               </span>
 
-              <h2>Get started with OneService.</h2>
+              <h2>Get started with NeedOneService.</h2>
 
               <p>
                 Enter your details below to create your account.

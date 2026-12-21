@@ -312,7 +312,7 @@
 }
 
 .partner-step-indicator > span {
-  width: 29px;
+  /* width: 29px; */
   height: 29px;
   flex-shrink: 0;
   display: flex;

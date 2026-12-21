@@ -72,7 +72,7 @@ function AMCPage() {
             </h1>
 
             <p>
-              From routine maintenance to unexpected repairs, OneService makes
+              From routine maintenance to unexpected repairs, NeedOneService makes
               it simple to get the right professional for your home.
             </p>
 
@@ -140,7 +140,7 @@ function AMCPage() {
             </h2>
 
             <p>
-              Tell us what needs attention and OneService will help you arrange
+              Tell us what needs attention and NeedOneService will help you arrange
               the maintenance support you need.
             </p>
           </div>
@@ -153,7 +153,7 @@ function AMCPage() {
 
               <h3>Trusted Support</h3>
 
-              <p>Get assistance through the OneService maintenance system.</p>
+              <p>Get assistance through the NeedOneService maintenance system.</p>
             </article>
 
             <article className="amc-benefit-card">
@@ -445,7 +445,7 @@ function AMCPage() {
 
               <p className="amc-form-note">
                 By submitting this request, you agree to be contacted by
-                OneService regarding your maintenance requirement.
+                NeedOneService regarding your maintenance requirement.
               </p>
             </form>
           </div>
@@ -534,7 +534,7 @@ function AMCPage() {
             </h3>
 
             <p>
-              Thank you for contacting OneService. Your request has been
+              Thank you for contacting NeedOneService. Your request has been
               received successfully. Our technician will review it and notify
               you within <strong>24 hours</strong>.
             </p>

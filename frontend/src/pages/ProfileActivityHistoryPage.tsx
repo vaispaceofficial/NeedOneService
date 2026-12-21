@@ -311,7 +311,7 @@ function ProfileActivityHistoryPage() {
 
                     <div className="profile-activity-page-title">
                         <span className="profile-activity-eyebrow">
-                            YOUR ONESERVICE ACCOUNT
+                            YOUR NEEDONESERVICE ACCOUNT
                         </span>
                         <h1>Activity & History</h1>
                         <p>
