@@ -825,7 +825,7 @@ function PartnerRegisterPage() {
         setPolicyError("");
 
         const response = await fetch(
-          "http://localhost:5000/api/legal-documents/published/Marketplace%20Seller"
+          "/api/legal-documents/published/Marketplace%20Seller"
         );
 
         const result = await response.json();
@@ -1234,12 +1234,12 @@ function PartnerRegisterPage() {
         // Exact published policy versions accepted by the seller.
         legalAcceptance: legalAcceptance
           ? {
-              termsVersion: legalAcceptance.termsVersion,
-              privacyVersion: legalAcceptance.privacyVersion,
-              termsTitle: termsDocument?.title ?? "",
-              privacyTitle: privacyDocument?.title ?? "",
-              acceptedAt: legalAcceptance.acceptedAt,
-            }
+            termsVersion: legalAcceptance.termsVersion,
+            privacyVersion: legalAcceptance.privacyVersion,
+            termsTitle: termsDocument?.title ?? "",
+            privacyTitle: privacyDocument?.title ?? "",
+            acceptedAt: legalAcceptance.acceptedAt,
+          }
           : null,
       };
 
@@ -1367,9 +1367,8 @@ function PartnerRegisterPage() {
             {t.steps.map((step, index) => (
               <div
                 key={step[0]}
-                className={`partner-step-indicator ${
-                  index === currentStep ? "current" : ""
-                } ${index < currentStep ? "completed" : ""}`}
+                className={`partner-step-indicator ${index === currentStep ? "current" : ""
+                  } ${index < currentStep ? "completed" : ""}`}
               >
                 <span>
                   {index < currentStep ? (
@@ -1590,9 +1589,8 @@ function PartnerRegisterPage() {
                             key={category}
                             type="button"
                             aria-pressed={selected}
-                            className={`partner-service-chip ${
-                              selected ? "selected" : ""
-                            }`}
+                            className={`partner-service-chip ${selected ? "selected" : ""
+                              }`}
                             onClick={() => toggleCategory(category)}
                           >
                             {selected && <Check size={13} />}
@@ -1821,11 +1819,10 @@ function PartnerRegisterPage() {
                   </Field>
 
                   <FileUpload
-                    label={`${t.registration} (${
-                      businessRegistrationRequired(formData.businessType)
+                    label={`${t.registration} (${businessRegistrationRequired(formData.businessType)
                         ? t.required
                         : t.conditional
-                    })`}
+                      })`}
                     file={formData.businessRegistration}
                     onChange={(event) =>
                       handleFileChange(event, "businessRegistration")
@@ -1843,11 +1840,10 @@ function PartnerRegisterPage() {
                   />
 
                   <FileUpload
-                    label={`${t.gstDoc} (${
-                      formData.gstNumber.trim()
+                    label={`${t.gstDoc} (${formData.gstNumber.trim()
                         ? t.required
                         : t.conditional
-                    })`}
+                      })`}
                     file={formData.gstDocument}
                     onChange={(event) =>
                       handleFileChange(event, "gstDocument")

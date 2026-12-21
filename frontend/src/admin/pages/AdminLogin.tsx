@@ -12,7 +12,49 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import "./AdminLogin.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "/api";
+
+type RedirectLocation = {
+  pathname?: string;
+  search?: string;
+  hash?: string;
+};
+
+type LoginLocationState = {
+  from?: string | RedirectLocation;
+};
+
+function getSafeRedirect(state: unknown): string {
+  const from = (state as LoginLocationState | null)?.from;
+
+  let redirectTo = "/admin";
+
+  if (typeof from === "string") {
+    redirectTo = from;
+  } else if (from && typeof from === "object") {
+    const pathname =
+      typeof from.pathname === "string" ? from.pathname : "";
+
+    const search =
+      typeof from.search === "string" ? from.search : "";
+
+    const hash =
+      typeof from.hash === "string" ? from.hash : "";
+
+    redirectTo = `${pathname}${search}${hash}`;
+  }
+
+  // Only allow internal admin routes.
+  if (
+    !redirectTo.startsWith("/admin") ||
+    redirectTo.startsWith("//") ||
+    redirectTo.includes("\\")
+  ) {
+    return "/admin";
+  }
+
+  return redirectTo;
+}
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -63,18 +105,12 @@ export default function AdminLogin() {
         return;
       }
 
-      // Session is maintained by the HTTP-only cookie.
-      // Do not store the authentication token in localStorage.
+      // Authentication is maintained by the HTTP-only cookie.
+      // Do not store authentication tokens in localStorage.
 
-      const redirectTo =
-        (location.state as { from?: string } | null)?.from;
+      const redirectTo = getSafeRedirect(location.state);
 
-      navigate(
-        redirectTo?.startsWith("/admin")
-          ? redirectTo
-          : "/admin",
-        { replace: true }
-      );
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       console.error("Admin login failed:", error);
 
@@ -88,7 +124,6 @@ export default function AdminLogin() {
 
   return (
     <div className="admin-login-page">
-
       <div className="admin-login-background">
         <div className="admin-login-glow admin-login-glow-one" />
         <div className="admin-login-glow admin-login-glow-two" />
@@ -107,9 +142,7 @@ export default function AdminLogin() {
       </header>
 
       <main className="admin-login-main">
-
         <section className="admin-login-intro">
-
           <div className="admin-login-eyebrow">
             <span className="admin-login-eyebrow-line" />
             ADMINISTRATIVE ACCESS
@@ -127,7 +160,6 @@ export default function AdminLogin() {
           </p>
 
           <div className="admin-login-features">
-
             <div className="admin-login-feature">
               <div className="admin-login-feature-icon">
                 <ShieldCheck size={19} />
@@ -153,14 +185,11 @@ export default function AdminLogin() {
                 </span>
               </div>
             </div>
-
           </div>
         </section>
 
         <section className="admin-login-card">
-
           <div className="admin-login-card-header">
-
             <div className="admin-login-card-icon">
               <LockKeyhole size={21} />
             </div>
@@ -169,7 +198,6 @@ export default function AdminLogin() {
               <span>NEED ONE SERVICE</span>
               <h2>Admin Portal</h2>
             </div>
-
           </div>
 
           <div className="admin-login-welcome">
@@ -181,7 +209,6 @@ export default function AdminLogin() {
           </div>
 
           <form onSubmit={handleSubmit}>
-
             <div className="admin-login-field">
               <label htmlFor="admin-id">
                 Admin ID / Email
@@ -241,7 +268,6 @@ export default function AdminLogin() {
             </div>
 
             <div className="admin-login-options">
-
               <label className="admin-remember">
                 <input
                   type="checkbox"
@@ -263,7 +289,6 @@ export default function AdminLogin() {
               >
                 Forgot password?
               </button>
-
             </div>
 
             {error && (
@@ -288,7 +313,6 @@ export default function AdminLogin() {
 
               <ArrowRight size={18} />
             </button>
-
           </form>
 
           <div className="admin-login-security">
@@ -298,9 +322,7 @@ export default function AdminLogin() {
               Authorized administrative access only
             </span>
           </div>
-
         </section>
-
       </main>
 
       <footer className="admin-login-footer">
@@ -312,7 +334,6 @@ export default function AdminLogin() {
 
         <span>Operational Control Center</span>
       </footer>
-
     </div>
   );
 }

@@ -10,6 +10,16 @@ export const pool = new Pool({
   database: process.env.DB_NAME || "needoneservice",
   user: process.env.DB_USER || "postgres",
   password: process.env.DB_PASSWORD,
+
+  // Enable SSL for the Supabase PostgreSQL connection.
+  ssl:
+    process.env.DB_SSL === "true"
+      ? { rejectUnauthorized: false }
+      : undefined,
+
+  connectionTimeoutMillis: 15000,
+  idleTimeoutMillis: 30000,
+  max: 10,
 });
 
 pool.on("error", (error) => {

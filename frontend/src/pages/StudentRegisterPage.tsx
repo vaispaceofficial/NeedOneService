@@ -653,7 +653,7 @@ function StudentRegisterPage() {
 
             try {
                 const response = await fetch(
-                    "http://localhost:5000/api/legal-documents/published/Student",
+                    "/api/legal-documents/published/Student",
                 );
 
                 const result = (await response.json()) as PolicyApiResponse;
@@ -1031,7 +1031,7 @@ function StudentRegisterPage() {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/students/register",
+                "/api/students/register",
                 {
                     method: "POST",
                     credentials: "include",

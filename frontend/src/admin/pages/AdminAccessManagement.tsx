@@ -14,14 +14,7 @@ import {
 
 import "./AdminAccessManagement.css";
 
-const API_ROOT = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
-
-const API_BASE = API_ROOT.endsWith("/api")
-  ? API_ROOT
-  : `${API_ROOT}/api`;
-
+const API_BASE = "/api";
 const API_URL = `${API_BASE}/admin/management`;
 
 interface Permission {

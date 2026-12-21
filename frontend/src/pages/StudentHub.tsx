@@ -158,10 +158,7 @@ type SectionDefinition = {
 // API CONFIGURATION
 // ======================================================
 
-const API_ROOT = (
-    import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
-
+const API_ROOT = "/api";
 const API_BASE = `${API_ROOT}/students`;
 
 const STORAGE_KEYS = [

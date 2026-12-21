@@ -1,13 +1,33 @@
 
 import express from "express";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import fs from "node:fs";
-
-const app = express();
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const require = createRequire(import.meta.url);
+
+// Load the backend's local environment file for local testing.
+// Hostinger will provide environment variables through its settings.
+const dotenv = require("./backend/node_modules/dotenv");
+
+dotenv.config({
+    path: path.join(__dirname, "backend", ".env"),
+});
+
+// Load the compiled CommonJS backend.
+const backendModule = require("./backend/dist/server.js");
+const backendApp = backendModule.default;
+
+if (typeof backendApp !== "function") {
+    console.error("Backend Express app was not exported correctly.");
+    process.exit(1);
+}
+
+const app = express();
 
 const distPath = path.join(__dirname, "frontend", "dist");
 const indexPath = path.join(distPath, "index.html");
@@ -17,11 +37,22 @@ if (!fs.existsSync(indexPath)) {
     process.exit(1);
 }
 
-// Serve Vite production assets
+// Mount backend API.
+app.use(backendApp);
+
+// Handle unknown API endpoints.
+app.use("/api", (_req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "API endpoint not found",
+    });
+});
+
+// Serve frontend assets.
 app.use(express.static(distPath));
 
-// Support React Router routes and refreshes
-app.get("/{*splat}", (req, res) => {
+// React Router fallback.
+app.get("/{*splat}", (_req, res) => {
     res.sendFile(indexPath);
 });
 

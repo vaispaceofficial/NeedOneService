@@ -100,11 +100,14 @@ type ApiLegalDocument = {
 // API CONFIGURATION
 // --------------------------------------------------
 
-const API_URL =
-  "http://localhost:5000/api/admin/compliance";
 
-const LEGAL_API_URL =
-  "http://localhost:5000/api/legal-documents";
+// --------------------------------------------------
+// API CONFIGURATION
+// --------------------------------------------------
+
+const API_URL = "/api/admin/compliance";
+
+const LEGAL_API_URL = "/api/legal-documents";
 
 // --------------------------------------------------
 // EMPTY COMPLIANCE RECORD

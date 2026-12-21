@@ -18,13 +18,11 @@ import adminInternshipsRoutes from "./routes/adminInternships.routes.js";
 import vendorsRoutes from "./routes/vendors.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import adminManagementRoutes from "./routes/adminManagement.routes.js";
-import { requireSuperAdmin } from "./middleware/adminPermission.js";
 
-// Authentication middleware
+import { requireSuperAdmin } from "./middleware/adminPermission.js";
 import { adminAuth } from "./middleware/adminAuth.js";
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
 // ================================================
 // MIDDLEWARE
@@ -50,28 +48,24 @@ app.use("/api/admin/auth", adminAuthRoutes);
 // PROTECTED ADMIN ROUTES
 // ================================================
 
-// Compliance management
 app.use(
     "/api/admin/compliance",
     adminAuth,
     complianceRoutes
 );
 
-// Student administration
 app.use(
     "/api/admin/students",
     adminAuth,
     adminStudentsRoutes
 );
 
-// Internship management
 app.use(
     "/api/admin/internships",
     adminAuth,
     adminInternshipsRoutes
 );
 
-// Admin dashboard
 app.use(
     "/api/admin/dashboard",
     adminAuth,
@@ -79,40 +73,34 @@ app.use(
 );
 
 app.use(
-  "/api/admin/management",
-  adminAuth,
-  requireSuperAdmin,
-  adminManagementRoutes
+    "/api/admin/management",
+    adminAuth,
+    requireSuperAdmin,
+    adminManagementRoutes
 );
 
 // ================================================
-// EXISTING PUBLIC ROUTES
+// PUBLIC ROUTES
 // ================================================
 
-// Legal documents
-// Legal document administration - protected
 app.use(
     "/api/legal-documents/admin",
     adminAuth
 );
 
-// Public legal document routes
 app.use("/api/legal-documents", legalDocumentsRoutes);
 
-// Registration consent
 app.use("/api/registration-consents", registrationConsentRoutes);
 
-// Public student registration and internship access
 app.use("/api/students", studentsRoutes);
-
 
 app.use("/api/vendors", vendorsRoutes);
 
 // ================================================
-// ROOT API
+// API ROOT
 // ================================================
 
-app.get("/", (_req, res) => {
+app.get("/api", (_req, res) => {
     res.json({
         success: true,
         message: "Need One Service API is running",
@@ -148,12 +136,6 @@ app.get("/api/health", async (_req, res) => {
     }
 });
 
-// ================================================
-// START SERVER
-// ================================================
-
-app.listen(PORT, () => {
-    console.log(
-        `Need One Service API running on port ${PORT}`
-    );
-});
+// Export Express app for the root Hostinger server.
+// Do not call app.listen() here.
+export default app;

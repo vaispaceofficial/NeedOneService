@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Navigate,
@@ -8,13 +9,7 @@ import {
 import { ArrowLeft, LockKeyhole, ShieldAlert } from "lucide-react";
 import "./AdminAccessDenied.css";
 
-const API_ROOT = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
-
-const API_URL = API_ROOT.endsWith("/api")
-  ? API_ROOT
-  : `${API_ROOT}/api`;
+const API_URL = "/api";
 
 type AdminPermission = {
   moduleKey: string;

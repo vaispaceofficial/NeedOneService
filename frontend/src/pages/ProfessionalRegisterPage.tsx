@@ -643,7 +643,7 @@ export default function ProfessionalRegisterPage() {
         setPolicyError("");
 
         const response = await fetch(
-          "http://localhost:5000/api/legal-documents/published/Professional",
+          "/api/legal-documents/published/Professional",
           { signal: controller.signal }
         );
 
