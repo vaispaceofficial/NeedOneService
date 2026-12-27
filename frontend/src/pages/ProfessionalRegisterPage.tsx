@@ -29,7 +29,9 @@ type PolicyDocument = {
 };
 
 type LegalAcceptance = {
+  termsDocumentId: number;
   termsVersion: number;
+  privacyDocumentId: number;
   privacyVersion: number;
   acceptedAt: string;
 };
@@ -610,6 +612,7 @@ export default function ProfessionalRegisterPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<ProfessionalFormData>(initialForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -661,7 +664,7 @@ export default function ProfessionalRegisterPage() {
 
         const documents: PolicyDocument[] = rawDocuments.map(
           (item: Record<string, unknown>) => ({
-            id: Number(item.id ?? 0),
+            id: Number(item.document_id ?? item.id ?? 0),
             partner_type: String(item.partner_type ?? "Professional"),
             document_type: String(item.document_type) as LegalDocumentType,
             title: String(item.title ?? item.document_type ?? ""),
@@ -789,7 +792,9 @@ export default function ProfessionalRegisterPage() {
     }
 
     setLegalAcceptance({
+      termsDocumentId: Number(termsDocument.id),
       termsVersion: termsDocument.current_version,
+      privacyDocumentId: Number(privacyDocument.id),
       privacyVersion: privacyDocument.current_version,
       acceptedAt: new Date().toISOString(),
     });
@@ -932,9 +937,11 @@ export default function ProfessionalRegisterPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (isSubmitting) return;
     if (!validateStep(5)) return;
 
     if (!legalAcceptance || !termsDocument || !privacyDocument) {
@@ -945,33 +952,94 @@ export default function ProfessionalRegisterPage() {
       return;
     }
 
-    const application = {
-      id: `PRO-${Date.now()}`,
-      fullName: formData.fullName.trim(),
-      mobile: formData.mobile.trim(),
-      email: formData.email.trim(),
-      city: formData.city.trim(),
-      state: formData.state.trim(),
-      category: formData.category,
-      services: [...formData.services],
-      experience: formData.experience,
-      workType: formData.workType,
-      workingDays: [...formData.workingDays],
-      serviceArea: formData.serviceArea.trim(),
-      legalAcceptance: {
-        termsAccepted: true,
-        termsVersion: legalAcceptance.termsVersion,
-        termsTitle: termsDocument.title,
-        privacyAccepted: true,
-        privacyVersion: legalAcceptance.privacyVersion,
-        privacyTitle: privacyDocument.title,
-        acceptedAt: legalAcceptance.acceptedAt,
-      },
-      submittedAt: new Date().toISOString(),
-      status: "pending",
-    };
+    setIsSubmitting(true);
+    setErrors((previous) => {
+      const next = { ...previous };
+      delete next.submission;
+      return next;
+    });
 
     try {
+      const response = await fetch("/api/professionals/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fullName: formData.fullName.trim(),
+          mobile: formData.mobile.trim(),
+          whatsapp: formData.whatsapp.trim(),
+          email: formData.email.trim(),
+          dob: formData.dob,
+          gender: formData.gender,
+          address: formData.address.trim(),
+          city: formData.city.trim(),
+          state: formData.state.trim(),
+          pincode: formData.pincode.trim(),
+          category: formData.category,
+          services: [...formData.services],
+          experience: formData.experience,
+          currentOccupation: formData.currentOccupation,
+          previousEmployer: formData.previousEmployer,
+          previousExperience: formData.previousExperience,
+          serviceArea: formData.serviceArea.trim(),
+          idType: formData.idType,
+          workType: formData.workType,
+          workingDays: [...formData.workingDays],
+          startTime: formData.startTime,
+          endTime: formData.endTime,
+          emergencyAvailability: formData.emergencyAvailability,
+          verificationConsent: formData.verificationConsent,
+          password: formData.password,
+          confirmPassword: formData.confirmPassword,
+          legalAcceptance: {
+            termsAccepted: true,
+            termsDocumentId: legalAcceptance.termsDocumentId,
+            termsVersion: legalAcceptance.termsVersion,
+            privacyAccepted: true,
+            privacyDocumentId: legalAcceptance.privacyDocumentId,
+            privacyVersion: legalAcceptance.privacyVersion,
+          },
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.professional) {
+        throw new Error(
+          result.message || "Professional registration failed. Please try again."
+        );
+      }
+
+      const professional = result.professional;
+
+      const application = {
+        id: String(professional.id),
+        professionalCode: professional.professionalCode,
+        fullName: professional.fullName,
+        mobile: professional.mobile,
+        email: professional.email,
+        city: professional.city,
+        state: professional.state,
+        category: professional.category,
+        services: [...formData.services],
+        experience: formData.experience,
+        workType: formData.workType,
+        workingDays: [...formData.workingDays],
+        serviceArea: formData.serviceArea.trim(),
+        legalAcceptance: {
+          termsAccepted: true,
+          termsVersion: legalAcceptance.termsVersion,
+          termsTitle: termsDocument.title,
+          privacyAccepted: true,
+          privacyVersion: legalAcceptance.privacyVersion,
+          privacyTitle: privacyDocument.title,
+          acceptedAt: legalAcceptance.acceptedAt,
+        },
+        submittedAt: professional.submittedAt || new Date().toISOString(),
+        status: professional.status || "Pending",
+      };
+
       localStorage.setItem(
         "oneservice_professional_application",
         JSON.stringify(application)
@@ -984,14 +1052,19 @@ export default function ProfessionalRegisterPage() {
       );
 
       navigate("/profile", { replace: true });
-    } catch {
+    } catch (error) {
       setErrors((previous) => ({
         ...previous,
         submission:
-          "We couldn't save your application in this browser. Please try again.",
+          error instanceof Error
+            ? error.message
+            : "Unable to submit your application. Please try again.",
       }));
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
 
   const inputClass = (key: string) =>
     `partner-input${errors[key] ? " partner-input-error" : ""}`;
@@ -1781,9 +1854,9 @@ export default function ProfessionalRegisterPage() {
                   <button
                     type="submit"
                     className="partner-primary-btn"
-                    disabled={policyLoading || !policiesReady}
+                    disabled={policyLoading || !policiesReady || isSubmitting}
                   >
-                    {t("submit")}
+                    {isSubmitting ? "Submitting..." : t("submit")}
                     <Check size={17} />
                   </button>
                 )}

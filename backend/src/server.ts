@@ -15,7 +15,9 @@ import studentsRoutes from "./routes/students.routes.js";
 import adminAuthRoutes from "./routes/adminAuth.routes.js";
 import adminStudentsRoutes from "./routes/adminStudents.routes.js";
 import adminInternshipsRoutes from "./routes/adminInternships.routes.js";
+import adminProfessionalsRoutes from "./routes/adminProfessionals.routes.js";
 import vendorsRoutes from "./routes/vendors.routes.js";
+import professionalsRoutes from "./routes/professionals.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import adminManagementRoutes from "./routes/adminManagement.routes.js";
 
@@ -67,6 +69,12 @@ app.use(
 );
 
 app.use(
+    "/api/admin/professionals",
+    adminAuth,
+    adminProfessionalsRoutes
+);
+
+app.use(
     "/api/admin/dashboard",
     adminAuth,
     dashboardRoutes
@@ -95,6 +103,7 @@ app.use("/api/registration-consents", registrationConsentRoutes);
 app.use("/api/students", studentsRoutes);
 
 app.use("/api/vendors", vendorsRoutes);
+app.use("/api/professionals", professionalsRoutes);
 
 // ================================================
 // API ROOT

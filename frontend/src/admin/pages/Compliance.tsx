@@ -100,13 +100,7 @@ type ApiLegalDocument = {
 // API CONFIGURATION
 // --------------------------------------------------
 
-
-// --------------------------------------------------
-// API CONFIGURATION
-// --------------------------------------------------
-
 const API_URL = "/api/admin/compliance";
-
 const LEGAL_API_URL = "/api/legal-documents";
 
 // --------------------------------------------------
@@ -291,7 +285,6 @@ export default function Compliance() {
   // ----------------------------------------------
 
   const [records, setRecords] = useState<ComplianceRecord[]>([]);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [apiError, setApiError] = useState("");
@@ -367,6 +360,7 @@ export default function Compliance() {
         method: "GET",
         credentials: "include",
       });
+
       const data = await response.json();
 
       if (!response.ok || !data.success) {
@@ -421,7 +415,23 @@ export default function Compliance() {
         data.documents as ApiLegalDocument[]
       ).map(mapApiLegalDocument);
 
-      setLegalDocuments(mappedDocuments);
+      // Keep all predefined document slots visible.
+      // Database records override their matching templates.
+      const documentMap = new Map<string, LegalDocument>(
+        createInitialLegalDocuments().map((document) => [
+          `${document.partnerType}::${document.documentType}`,
+          document,
+        ])
+      );
+
+      mappedDocuments.forEach((document) => {
+        documentMap.set(
+          `${document.partnerType}::${document.documentType}`,
+          document
+        );
+      });
+
+      setLegalDocuments(Array.from(documentMap.values()));
 
       return true;
     } catch (error) {
@@ -1147,6 +1157,8 @@ export default function Compliance() {
                         </span>
                       </td>
 
+                      {/* CORRECT COMPLIANCE RECORD ACTIONS */}
+
                       <td>
                         <div className="compliance-actions">
 
@@ -1329,6 +1341,27 @@ export default function Compliance() {
                   registration category.
                 </p>
               </div>
+
+              <button
+                type="button"
+                className="compliance-primary-button"
+                onClick={() => {
+                  const nextDocument = legalDocuments.find(
+                    (document) => document.status === "Not configured"
+                  );
+
+                  if (nextDocument) {
+                    openLegalDocumentEditor(nextDocument);
+                  } else {
+                    setLegalDocumentError(
+                      "All policy slots are already configured. Select a document below to edit it."
+                    );
+                  }
+                }}
+                disabled={documentsLoading}
+              >
+                + Create Policy Document
+              </button>
             </div>
 
             {/* DOCUMENT SEARCH */}
@@ -1413,18 +1446,20 @@ export default function Compliance() {
                         <td>
                           <span
                             className={`compliance-status ${document.status === "Published"
-                              ? "reviewed"
-                              : document.status === "Draft"
-                                ? "pending"
-                                : "rejected"
+                                ? "reviewed"
+                                : document.status === "Draft"
+                                  ? "pending"
+                                  : "rejected"
                               }`}
                           >
                             {document.status}
                           </span>
                         </td>
 
+                        {/* CORRECT LEGAL DOCUMENT ACTIONS */}
+
                         <td>
-                          <div className="compliance-actions">
+                          <div className="legal-document-actions">
 
                             <button
                               type="button"
@@ -1439,12 +1474,18 @@ export default function Compliance() {
 
                             <button
                               type="button"
-                              title="Edit document"
+                              title={
+                                document.status === "Not configured"
+                                  ? "Create document"
+                                  : "Edit document"
+                              }
                               onClick={() =>
                                 openLegalDocumentEditor(document)
                               }
                             >
-                              <Edit3 size={16} />
+                              {document.status === "Not configured"
+                                ? "Create"
+                                : <Edit3 size={16} />}
                             </button>
 
                           </div>

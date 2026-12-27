@@ -1120,16 +1120,7 @@ function persistProviderUpdate(
   });
 }
 
-/* =========================================================
-   PERSIST SUBSCRIPTION DATA
-========================================================= */
 
-function persistSubscriptionUpdate(
-  provider: Provider,
-  updates: Partial<ProfessionalApplication>,
-) {
-  persistApplicationUpdates(provider, updates);
-}
 
 /* =========================================================
    PERSIST ADMIN REMARK
@@ -1477,37 +1468,7 @@ export default function BookServices() {
   ===================================================== */
 
   const openProviderProfile = (provider: Provider) => {
-    let updatedProvider = provider;
-
-    if (
-      provider.accountState === "Active" &&
-      !provider.trialStartedAt &&
-      !provider.subscriptionStartedAt
-    ) {
-      const now = new Date().toISOString();
-      const trialEndsAt = calculateTrialEnd(now);
-
-      updatedProvider = {
-        ...provider,
-        trialStartedAt: now,
-        trialEndsAt,
-        subscriptionStatus: "Free Trial",
-      };
-
-      persistSubscriptionUpdate(provider, {
-        trialStartedAt: now,
-        trialEndsAt,
-        subscriptionStatus: "Free Trial",
-      });
-
-      setProviderList((current) =>
-        current.map((item) =>
-          item.id === provider.id ? updatedProvider : item,
-        ),
-      );
-    }
-
-    setSelectedProvider(updatedProvider);
+    setSelectedProvider(provider);
     setNotice("");
   };
 
@@ -3120,10 +3081,10 @@ export default function BookServices() {
 
                     <span
                       className={`book-services-subscription-badge ${selectedSubscriptionStatus === "Free Trial"
-                          ? "trial"
-                          : selectedSubscriptionStatus === "Active"
-                            ? "active"
-                            : "expired"
+                        ? "trial"
+                        : selectedSubscriptionStatus === "Active"
+                          ? "active"
+                          : "expired"
                         }`}
                     >
                       {selectedSubscriptionStatus}
