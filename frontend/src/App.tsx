@@ -1,8 +1,9 @@
-import {
+﻿import {
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  Fragment,
 } from "react";
 import type { CSSProperties } from "react";
 
@@ -34,6 +35,9 @@ import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 
 import "./App.css";
+import { Capacitor } from "@capacitor/core";
+import { MobileAppShell } from "./mobile/MobileAppShell";
+import MobileHomePage from "./mobile/MobileHomePage";
 
 import ServicesPage from "./pages/ServicesPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
@@ -316,25 +320,25 @@ function Navbar() {
   const networkItems = [
     {
       path: "/register-professional",
-      icon: "🔧",
+      icon: "ðŸ”§",
       title: "Join as a Professional",
       description: "Provide trusted home services",
     },
     {
       path: "/register-seller",
-      icon: "🛍️",
+      icon: "ðŸ›ï¸",
       title: "Join as a Seller",
       description: "Register your business and sell products",
     },
     {
       path: "/register-vendor",
-      icon: "🏪",
+      icon: "ðŸª",
       title: "Business & Vendors",
       description: "Grow your business with NeedOneService",
     },
     {
       path: "/register-student",
-      icon: "🎓",
+      icon: "ðŸŽ“",
       title: "Join as a Student",
       description: "Learn, train and build your skills",
     },
@@ -715,7 +719,7 @@ function ServiceCardStack() {
 
       <div className="service-stack-controls">
         <span className="service-stack-hint">
-          Hover to pause · Select a card to explore
+          Hover to pause Â· Select a card to explore
         </span>
       </div>
     </div>
@@ -869,7 +873,7 @@ function HomePage() {
         {/* BENEFITS */}
         <section className="service-benefits">
           <div className="benefit-item">
-            <div className="benefit-icon">✓</div>
+            <div className="benefit-icon">âœ“</div>
             <div>
               <strong>Verified</strong>
               <span>Professionals</span>
@@ -877,7 +881,7 @@ function HomePage() {
           </div>
 
           <div className="benefit-item">
-            <div className="benefit-icon">₹</div>
+            <div className="benefit-icon">â‚¹</div>
             <div>
               <strong>Transparent</strong>
               <span>Pricing</span>
@@ -885,7 +889,7 @@ function HomePage() {
           </div>
 
           <div className="benefit-item">
-            <div className="benefit-icon">◉</div>
+            <div className="benefit-icon">â—‰</div>
             <div>
               <strong>Managed</strong>
               <span>Service</span>
@@ -893,7 +897,7 @@ function HomePage() {
           </div>
 
           <div className="benefit-item">
-            <div className="benefit-icon">♡</div>
+            <div className="benefit-icon">â™¡</div>
             <div>
               <strong>Warranty</strong>
               <span>Support</span>
@@ -901,7 +905,7 @@ function HomePage() {
           </div>
 
           <div className="benefit-item">
-            <div className="benefit-icon">▣</div>
+            <div className="benefit-icon">â–£</div>
             <div>
               <strong>Easy</strong>
               <span>Payments</span>
@@ -909,7 +913,7 @@ function HomePage() {
           </div>
         </section>
 
-        {/* SERVICES — GSAP CARD STACK */}
+        {/* SERVICES â€” GSAP CARD STACK */}
         <section
           className="services-section"
           id="services"
@@ -929,7 +933,7 @@ function HomePage() {
               <p>
                 From everyday repairs to personal care, home
                 assistance, education and professional
-                expertise — find the right service for every
+                expertise â€” find the right service for every
                 part of your life.
               </p>
 
@@ -990,16 +994,19 @@ function AppContent() {
   const isAdminRoute =
     location.pathname.startsWith("/admin");
 
+  const isNativeMobile = Capacitor.isNativePlatform() && !isAdminRoute;
+  const AppWrapper = isNativeMobile ? MobileAppShell : Fragment;
+
   return (
-    <>
-      {!isAdminRoute && <Navbar />}
+    <AppWrapper>
+      {!isAdminRoute && !isNativeMobile && <Navbar />}
 
       <ScrollToTop />
       <PageVisitTracker />
 
       <Routes>
         {/* HOME */}
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={isNativeMobile ? <MobileHomePage /> : <HomePage />} />
 
         {/* SERVICES */}
         <Route
@@ -1285,8 +1292,8 @@ function AppContent() {
       </Routes>
 
 
-      {!isAdminRoute && <Footer />}
-    </>
+      {!isAdminRoute && !isNativeMobile && <Footer />}
+    </AppWrapper>
   );
 }
 

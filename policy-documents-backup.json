@@ -1,0 +1,227 @@
+{
+  "exportedAt": "2026-12-27T11:22:39.381Z",
+  "currentDocuments": [
+    {
+      "id": "9",
+      "partner_type": "Customer",
+      "document_type": "Privacy Policy",
+      "title": "Customer Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:17:53.841Z",
+      "created_at": "2026-12-27T11:17:53.771Z",
+      "updated_at": "2026-12-27T11:17:53.841Z"
+    },
+    {
+      "id": "4",
+      "partner_type": "Customer",
+      "document_type": "Terms & Conditions",
+      "title": "Customer Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:16:55.191Z",
+      "created_at": "2026-12-27T11:16:55.126Z",
+      "updated_at": "2026-12-27T11:16:55.191Z"
+    },
+    {
+      "id": "8",
+      "partner_type": "Marketplace Seller",
+      "document_type": "Privacy Policy",
+      "title": "Marketplace Seller Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:17:45.981Z",
+      "created_at": "2026-12-27T11:17:45.906Z",
+      "updated_at": "2026-12-27T11:17:45.981Z"
+    },
+    {
+      "id": "3",
+      "partner_type": "Marketplace Seller",
+      "document_type": "Terms & Conditions",
+      "title": "Marketplace Seller Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:16:45.731Z",
+      "created_at": "2026-12-27T11:16:45.651Z",
+      "updated_at": "2026-12-27T11:16:45.731Z"
+    },
+    {
+      "id": "6",
+      "partner_type": "Professional",
+      "document_type": "Privacy Policy",
+      "title": "Professional Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:17:32.516Z",
+      "created_at": "2026-12-27T11:17:32.441Z",
+      "updated_at": "2026-12-27T11:17:32.516Z"
+    },
+    {
+      "id": "1",
+      "partner_type": "Professional",
+      "document_type": "Terms & Conditions",
+      "title": "Professional Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:16:31.276Z",
+      "created_at": "2026-12-27T11:16:31.176Z",
+      "updated_at": "2026-12-27T11:16:31.276Z"
+    },
+    {
+      "id": "10",
+      "partner_type": "Student",
+      "document_type": "Privacy Policy",
+      "title": "Student Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:18:00.241Z",
+      "created_at": "2026-12-27T11:18:00.168Z",
+      "updated_at": "2026-12-27T11:18:00.241Z"
+    },
+    {
+      "id": "5",
+      "partner_type": "Student",
+      "document_type": "Terms & Conditions",
+      "title": "Student Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:17:02.691Z",
+      "created_at": "2026-12-27T11:17:02.626Z",
+      "updated_at": "2026-12-27T11:17:02.691Z"
+    },
+    {
+      "id": "7",
+      "partner_type": "Vendor",
+      "document_type": "Privacy Policy",
+      "title": "Vendor Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:17:39.206Z",
+      "created_at": "2026-12-27T11:17:39.132Z",
+      "updated_at": "2026-12-27T11:17:39.206Z"
+    },
+    {
+      "id": "2",
+      "partner_type": "Vendor",
+      "document_type": "Terms & Conditions",
+      "title": "Vendor Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "status": "Published",
+      "current_version": 1,
+      "published_at": "2026-12-27T11:16:39.261Z",
+      "created_at": "2026-12-27T11:16:39.186Z",
+      "updated_at": "2026-12-27T11:16:39.261Z"
+    }
+  ],
+  "publishedVersions": [
+    {
+      "id": "9",
+      "policy_document_id": "9",
+      "partner_type": "Customer",
+      "document_type": "Privacy Policy",
+      "version_number": 1,
+      "title": "Customer Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "published_at": "2026-12-27T11:17:53.841Z"
+    },
+    {
+      "id": "4",
+      "policy_document_id": "4",
+      "partner_type": "Customer",
+      "document_type": "Terms & Conditions",
+      "version_number": 1,
+      "title": "Customer Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "published_at": "2026-12-27T11:16:55.191Z"
+    },
+    {
+      "id": "8",
+      "policy_document_id": "8",
+      "partner_type": "Marketplace Seller",
+      "document_type": "Privacy Policy",
+      "version_number": 1,
+      "title": "Marketplace Seller Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "published_at": "2026-12-27T11:17:45.981Z"
+    },
+    {
+      "id": "3",
+      "policy_document_id": "3",
+      "partner_type": "Marketplace Seller",
+      "document_type": "Terms & Conditions",
+      "version_number": 1,
+      "title": "Marketplace Seller Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "published_at": "2026-12-27T11:16:45.731Z"
+    },
+    {
+      "id": "6",
+      "policy_document_id": "6",
+      "partner_type": "Professional",
+      "document_type": "Privacy Policy",
+      "version_number": 1,
+      "title": "Professional Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "published_at": "2026-12-27T11:17:32.516Z"
+    },
+    {
+      "id": "1",
+      "policy_document_id": "1",
+      "partner_type": "Professional",
+      "document_type": "Terms & Conditions",
+      "version_number": 1,
+      "title": "Professional Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "published_at": "2026-12-27T11:16:31.276Z"
+    },
+    {
+      "id": "10",
+      "policy_document_id": "10",
+      "partner_type": "Student",
+      "document_type": "Privacy Policy",
+      "version_number": 1,
+      "title": "Student Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "published_at": "2026-12-27T11:18:00.241Z"
+    },
+    {
+      "id": "5",
+      "policy_document_id": "5",
+      "partner_type": "Student",
+      "document_type": "Terms & Conditions",
+      "version_number": 1,
+      "title": "Student Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "published_at": "2026-12-27T11:17:02.691Z"
+    },
+    {
+      "id": "7",
+      "policy_document_id": "7",
+      "partner_type": "Vendor",
+      "document_type": "Privacy Policy",
+      "version_number": 1,
+      "title": "Vendor Privacy Policy",
+      "content": "Privacy PolicyLast Updated: [Date]Information We Collect: Name, email, phone number, company details, billing information, lead/customer data you upload, call recordings, transcripts, and usage/device data.How We Use Information: To provide and improve our services, process payments, make/receive calls on your behalf, send service updates, provide support, and comply with legal obligations.Sharing of Information: We do not sell your personal data. We may share data with trusted service providers such as cloud hosting, payment gateways, telephony/VoIP providers, and analytics tools, only as needed to deliver the service.Data Retention: We retain data for as long as your account is active or as required for legal, tax, and operational purposes.Data Security: We use reasonable technical and organizational measures to protect your data, but no system is 100% secure.Cookies: We use cookies to improve website experience and analyze traffic. You can disable cookies in your browser settings.Your Rights: You may request access, correction, or deletion of your personal data by contacting us, subject to legal requirements.Third-Party Links: Our website may contain links to third-party sites. We are not responsible for their privacy practices.Changes to Policy: We may update this policy from time to time. Continued use of the service means you accept the updated policy.Contact Us: For privacy questions, contact [Your Company Name], [Address], [Email], [Phone].",
+      "published_at": "2026-12-27T11:17:39.206Z"
+    },
+    {
+      "id": "2",
+      "policy_document_id": "2",
+      "partner_type": "Vendor",
+      "document_type": "Terms & Conditions",
+      "version_number": 1,
+      "title": "Vendor Terms & Conditions",
+      "content": "Note: This is a sample only, not legal advice. Get it reviewed by a lawyer before going live, especially for payments and call recording.1. Sample Terms and ConditionsLast Updated: [Date]Acceptance of Terms: By accessing or using [Your Company Name / Website], you agree to these Terms. If you do not agree, do not use the service.Services: We provide [describe service, e.g., AI voice calling software, marketing services, website development]. We may modify or discontinue features at any time.Account Responsibility: You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account.Payments and Billing: Fees are charged as per the selected plan, subscription, or per-minute usage. All prices are exclusive of GST unless stated otherwise. Payments are non-refundable except as required by law.Acceptable Use: You agree not to use the service for spam, fraud, illegal calls, harassment, or violating TRAI / DND / applicable telecom regulations. You are responsible for obtaining consent from your customers/leads.Intellectual Property: All software, content, logos, and materials belong to [Your Company Name]. You retain ownership of data you upload.Call Recording and Data: Calls may be recorded and transcribed for quality, training, and service delivery. You are responsible for informing call recipients where required.Limitation of Liability: To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, loss of profits, or loss of data arising from use of the service.Termination: We may suspend or terminate your account for violation of these Terms or non-payment.Governing Law: These Terms are governed by the laws of India. Disputes will be subject to courts in [Hyderabad, Telangana].",
+      "published_at": "2026-12-27T11:16:39.261Z"
+    }
+  ]
+}
