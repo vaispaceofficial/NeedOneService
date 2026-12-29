@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "start": "node server.js",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mobile:build": "tsc -b && vite build --config vite.mobile.config.ts && node scripts/copy-mobile-entry.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",

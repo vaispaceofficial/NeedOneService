@@ -1,0 +1,233 @@
+.student-login-page {
+  min-height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 36px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.10), transparent 32%),
+    #f5f8ff;
+  color: #172033;
+}
+
+.student-login-card {
+  width: 100%;
+  max-width: 460px;
+  box-sizing: border-box;
+  padding: 38px;
+  border: 1px solid #e5eaf3;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 18px 55px rgba(30, 64, 175, 0.09);
+}
+
+.student-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #172033;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.student-login-logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.student-login-heading {
+  margin: 34px 0 27px;
+}
+
+.student-login-eyebrow {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+.student-login-heading h1 {
+  margin: 9px 0 8px;
+  color: #172033;
+  font-size: clamp(27px, 5vw, 34px);
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.student-login-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.student-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.student-login-form label {
+  margin-top: 8px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.student-login-input-wrap {
+  min-height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #94a3b8;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.student-login-input-wrap:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.student-login-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #172033;
+  font: inherit;
+  font-size: 14px;
+}
+
+.student-login-input-wrap input::placeholder {
+  color: #a0aec0;
+}
+
+.student-password-toggle {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.student-login-error {
+  margin-top: 5px;
+  padding: 12px 13px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.student-login-submit {
+  min-height: 52px;
+  margin-top: 13px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.student-login-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.student-login-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.student-login-security {
+  margin-top: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.student-login-security svg {
+  flex: 0 0 auto;
+  color: #16a34a;
+}
+
+.student-login-register {
+  margin-top: 25px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.student-login-register a,
+.student-login-home {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.student-login-register a:hover,
+.student-login-home:hover {
+  text-decoration: underline;
+}
+
+.student-login-home {
+  display: block;
+  margin-top: 22px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .student-login-page {
+    min-height: 100%;
+    padding: 22px 14px;
+    align-items: flex-start;
+  }
+
+  .student-login-card {
+    margin: 12px 0;
+    padding: 27px 21px;
+    border-radius: 19px;
+  }
+
+  .student-login-heading {
+    margin-top: 28px;
+  }
+}

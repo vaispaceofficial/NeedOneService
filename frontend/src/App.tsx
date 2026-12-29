@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useLayoutEffect,
   useRef,
@@ -50,6 +50,7 @@ import SellerHub from "./pages/SellerHub";
 import SellerProductsPage from "./pages/SellerProductsPage";
 import VendorHub from "./pages/VendorHub";
 import StudentHub from "./pages/StudentHub";
+import StudentLoginPage from "./pages/StudentLoginPage";
 
 import PageVisitTracker from "./pages/PageVisitTracker";
 import ProfileActivityHistoryPage from "./pages/ProfileActivityHistoryPage";
@@ -1202,6 +1203,11 @@ function AppContent() {
         />
 
         <Route path="/student-hub" element={<StudentHub />} />
+
+        <Route
+          path="/student/login"
+          element={<StudentLoginPage />}
+        />
 
         {/* ADMIN LOGIN */}
         <Route

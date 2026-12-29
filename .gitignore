@@ -20,3 +20,6 @@
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Capacitor mobile build output
+**/mobile-dist/
