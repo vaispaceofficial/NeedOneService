@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { services } from "../data/serviceMenu";
 import "./ServiceDetailPage.css";
 
@@ -356,13 +356,13 @@ function normalizeProfessional(
     application.customerReviews
   )
     ? application.customerReviews.filter(
-        (review) =>
-          review &&
-          typeof review.name === "string" &&
-          typeof review.comment === "string" &&
-          Number(review.rating) >= 1 &&
-          Number(review.rating) <= 5
-      )
+      (review) =>
+        review &&
+        typeof review.name === "string" &&
+        typeof review.comment === "string" &&
+        Number(review.rating) >= 1 &&
+        Number(review.rating) <= 5
+    )
     : [];
 
   const reviewCount =
@@ -467,6 +467,7 @@ function matchesService(
 
 function ServiceDetailPage() {
   const { serviceId } = useParams();
+  const navigate = useNavigate();
 
   const service = services.find(
     (item) =>
@@ -547,8 +548,8 @@ function ServiceDetailPage() {
     () =>
       service
         ? registeredProfessionals.filter((professional) =>
-            matchesService(professional, service)
-          )
+          matchesService(professional, service)
+        )
         : [],
     [registeredProfessionals, service]
   );
@@ -756,6 +757,12 @@ function ServiceDetailPage() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
 
+  const [isSubmittingBooking, setIsSubmittingBooking] =
+    useState(false);
+
+  const [bookingRequestId, setBookingRequestId] =
+    useState<string | null>(null);
+
   /* =======================================================
      CALLBACK POPUP
   ======================================================= */
@@ -868,11 +875,7 @@ function ServiceDetailPage() {
     setRequestSubmitted(false);
   };
 
-  const resetBookingPopup = () => {
-    closeBookingPopup();
-    setCustomerName("");
-    setCustomerPhone("");
-  };
+
 
   /* =======================================================
      CREATE AND SAVE SERVICE REQUEST
@@ -929,6 +932,98 @@ function ServiceDetailPage() {
     };
 
     return saveServiceRequest(request);
+  };
+
+  /* =======================================================
+     BACKEND BOOKING SUBMISSION
+  ======================================================= */
+
+  const submitBookingRequest = async (): Promise<boolean> => {
+    if (
+      !service ||
+      selectedIssues.length === 0 ||
+      selectedTypes.length === 0
+    ) {
+      return false;
+    }
+
+    const realProfessional = registeredProfessionals.find(
+      (professional) =>
+        professional.id === confirmedProfessional
+    );
+
+    setIsSubmittingBooking(true);
+
+    try {
+      const response = await fetch(
+        "/api/service-tracking/bookings",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customerName: customerName.trim(),
+            customerPhone,
+            customerId: getLoggedInCustomerId(),
+
+            serviceId: service.id,
+            serviceName: service.name,
+
+            commonIssues: selectedIssues,
+            serviceTypes: selectedTypes,
+
+            preferredProfessionalId:
+              realProfessional?.id ?? null,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (
+        !response.ok ||
+        !result.success ||
+        !result.booking?.id ||
+        !result.booking?.trackingToken
+      ) {
+        alert(
+          result.message ||
+          "Unable to submit your booking. Please try again."
+        );
+
+        return false;
+      }
+
+      const bookingId: string = result.booking.id;
+      const trackingToken: string =
+        result.booking.trackingToken;
+
+      // The private token is required to access this booking.
+      // Do not put it in the URL or expose it in page content.
+      localStorage.setItem(
+        `oneservice_tracking_${bookingId}`,
+        trackingToken
+      );
+
+      setBookingRequestId(bookingId);
+      setRequestSubmitted(true);
+
+      return true;
+    } catch (error) {
+      console.error(
+        "Booking submission failed:",
+        error
+      );
+
+      alert(
+        "Unable to connect to the booking service. Please try again."
+      );
+
+      return false;
+    } finally {
+      setIsSubmittingBooking(false);
+    }
   };
 
   /* =======================================================
@@ -1104,9 +1199,8 @@ function ServiceDetailPage() {
                   <button
                     type="button"
                     key={issue}
-                    className={`issue-item ${
-                      isSelected ? "selected" : ""
-                    }`}
+                    className={`issue-item ${isSelected ? "selected" : ""
+                      }`}
                     aria-pressed={isSelected}
                     onClick={() =>
                       toggleSelection(
@@ -1148,9 +1242,8 @@ function ServiceDetailPage() {
                   <button
                     type="button"
                     key={type}
-                    className={`service-type-card ${
-                      isSelected ? "selected" : ""
-                    }`}
+                    className={`service-type-card ${isSelected ? "selected" : ""
+                      }`}
                     aria-pressed={isSelected}
                     onClick={() =>
                       toggleSelection(
@@ -1207,7 +1300,7 @@ function ServiceDetailPage() {
                     lowestPrice.length > 0
                       ? Math.min(...lowestPrice)
                       : Number(professional.visitingFee) ||
-                        demoStartingPrice;
+                      demoStartingPrice;
 
                   const tierLabel =
                     tier === "premium"
@@ -1220,9 +1313,8 @@ function ServiceDetailPage() {
                     <button
                       type="button"
                       key={professional.id}
-                      className={`professional-selection-card professional-tier-${tier} professional-card-compact ${
-                        isSelected ? "selected" : ""
-                      }`}
+                      className={`professional-selection-card professional-tier-${tier} professional-card-compact ${isSelected ? "selected" : ""
+                        }`}
                       onMouseEnter={() => {
                         cancelProfessionalPopupClose();
 
@@ -1588,9 +1680,8 @@ function ServiceDetailPage() {
 
       {selectedProfessionalDetails && (
         <div
-          className={`professional-popup-backdrop ${
-            isProfessionalPopupPinned ? "pinned" : "preview"
-          }`}
+          className={`professional-popup-backdrop ${isProfessionalPopupPinned ? "pinned" : "preview"
+            }`}
           onClick={
             isProfessionalPopupPinned
               ? closeProfessionalPopup
@@ -1889,32 +1980,20 @@ function ServiceDetailPage() {
 
                     <form
                       className="customer-booking-form"
-                      onSubmit={(
+                      onSubmit={async (
                         event: FormEvent<HTMLFormElement>
                       ) => {
                         event.preventDefault();
 
                         if (
+                          isSubmittingBooking ||
                           !customerName.trim() ||
                           !/^[6-9]\d{9}$/.test(customerPhone)
                         ) {
                           return;
                         }
 
-                        const saved = submitServiceRequest(
-                          customerName,
-                          customerPhone,
-                          "booking"
-                        );
-
-                        if (!saved) {
-                          alert(
-                            "Unable to submit your request. Please try again."
-                          );
-                          return;
-                        }
-
-                        setRequestSubmitted(true);
+                        await submitBookingRequest();
                       }}
                     >
                       <div className="customer-form-field">
@@ -1968,9 +2047,15 @@ function ServiceDetailPage() {
                       <button
                         type="submit"
                         className="booking-confirm-button"
+                        disabled={isSubmittingBooking}
                       >
-                        Submit Request
-                        <ArrowRight size={18} />
+                        {isSubmittingBooking
+                          ? "Submitting..."
+                          : "Submit Request"}
+
+                        {!isSubmittingBooking && (
+                          <ArrowRight size={18} />
+                        )}
                       </button>
 
                       <button
@@ -2002,18 +2087,27 @@ function ServiceDetailPage() {
                 </p>
 
                 <p>
-                  Your service request has been saved
-                  successfully. You can track its status in
-                  your NEED ONE SERVICE profile.
+                  Your booking has been submitted successfully.
+                  You can now track your professional, service
+                  updates, inspection details and charges.
                 </p>
 
                 <button
                   type="button"
                   className="booking-confirm-button"
-                  onClick={resetBookingPopup}
+                  disabled={!bookingRequestId}
+                  onClick={() => {
+                    if (!bookingRequestId) return;
+
+                    closeBookingPopup();
+
+                    navigate(
+                      `/service-tracking/${bookingRequestId}`
+                    );
+                  }}
                 >
-                  Done
-                  <CheckCircle2 size={18} />
+                  Track Your Service
+                  <ArrowRight size={18} />
                 </button>
               </div>
             )}

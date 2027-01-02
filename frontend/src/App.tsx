@@ -52,6 +52,7 @@ import VendorHub from "./pages/VendorHub";
 import StudentHub from "./pages/StudentHub";
 import StudentLoginPage from "./pages/StudentLoginPage";
 
+
 import PageVisitTracker from "./pages/PageVisitTracker";
 import ProfileActivityHistoryPage from "./pages/ProfileActivityHistoryPage";
 
@@ -61,6 +62,7 @@ import PersonalServicesPage from "./pages/PersonalServicesPage";
 import HomeStaffPage from "./pages/HomeStaffPage";
 import EduTechPage from "./pages/EduTechPage";
 import ProfessionalServicesPage from "./pages/ProfessionalServicesPage";
+import ServiceTrackingPage from "./pages/ServiceTrackingPage";
 
 import AMCPage from "./pages/AMCPage";
 import AccessoriesSalesPage from "./pages/Marketplace";
@@ -1048,6 +1050,11 @@ function AppContent() {
         <Route
           path="/services/:serviceId"
           element={<ServiceDetailPage />}
+        />
+
+        <Route
+          path="/service-tracking/:bookingId"
+          element={<ServiceTrackingPage />}
         />
 
         {/* AMC */}

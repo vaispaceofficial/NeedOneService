@@ -20,6 +20,7 @@ import vendorsRoutes from "./routes/vendors.routes.js";
 import professionalsRoutes from "./routes/professionals.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import adminManagementRoutes from "./routes/adminManagement.routes.js";
+import serviceTrackingRoutes from "./routes/serviceTracking.routes.js";
 
 import { requireSuperAdmin } from "./middleware/adminPermission.js";
 import { adminAuth } from "./middleware/adminAuth.js";
@@ -104,6 +105,8 @@ app.use("/api/students", studentsRoutes);
 
 app.use("/api/vendors", vendorsRoutes);
 app.use("/api/professionals", professionalsRoutes);
+
+app.use("/api/service-tracking", serviceTrackingRoutes);
 
 // ================================================
 // API ROOT
